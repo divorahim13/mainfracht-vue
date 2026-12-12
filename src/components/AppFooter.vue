@@ -5,8 +5,8 @@ const store = useLogisticsStore();
 </script>
 
 <template>
-  <footer class="mt-8 border-t border-slate-200 bg-white">
-    <div class="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-3 px-4 py-4 text-xs text-slate-600 sm:flex-row sm:items-center sm:px-6">
+  <footer class="mt-6 border-t border-slate-200 bg-white">
+    <div class="flex w-full flex-col items-start justify-between gap-3 px-4 py-3.5 text-xs text-slate-600 sm:flex-row sm:items-center sm:px-5">
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
         <span class="font-semibold text-slate-900">{{ store.t.footer.rights }}</span>
         <a href="mailto:divo732@gmail.com" class="font-medium text-[#1D4ED8] hover:underline">

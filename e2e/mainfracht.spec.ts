@@ -81,10 +81,11 @@ test("end-to-end Yard & Dispatch workflows: KPI filter, search, Auto-Tor, releas
   await expect(page.getByTestId("dock-card-R1")).toContainText("MF-2027-8841");
 });
 
-test("zero horizontal overflow across 1440, 1280, 768, and 390 viewports + capture QA screenshots", async ({
+test("zero horizontal overflow across 1920, 1440, 1280, 768, and 390 viewports + capture QA screenshots", async ({
   page,
 }) => {
   const viewports = [
+    { name: "desktop_fhd", width: 1920, height: 1080 },
     { name: "desktop_wide", width: 1440, height: 900 },
     { name: "desktop", width: 1280, height: 820 },
     { name: "tablet", width: 768, height: 1024 },

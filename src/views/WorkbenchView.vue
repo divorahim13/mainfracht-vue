@@ -16,7 +16,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <main class="mx-auto max-w-[1440px] space-y-3 px-4 py-3.5 sm:px-5">
+  <main class="w-full space-y-3 px-4 py-3 sm:px-5">
     <YardHeroStrip />
     <DockBoard />
     <ShipmentTable />
