@@ -2,6 +2,8 @@
 import {
   Activity,
   ExternalLink,
+  MapPin,
+  Menu,
   Monitor,
   RotateCcw,
   TabletSmartphone,
@@ -14,35 +16,41 @@ const languages: Lang[] = ["de", "en", "id"];
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0B192C] text-white shadow-sm">
-    <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-      <RouterLink to="/" class="flex items-center gap-3 focus:outline-none">
-        <img
-          src="/images/brand-mainfracht.jpg"
-          alt="MainFracht Vue Emblem"
-          class="h-9 w-9 shrink-0 rounded-lg border border-slate-700 object-cover"
-        />
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="font-display text-base font-bold tracking-tight text-white sm:text-lg">
-              MainFracht<span class="text-sky-400">.Vue</span>
-            </span>
-            <span class="hidden rounded bg-slate-800 px-1.5 py-0.5 font-mono-tabular text-[11px] font-medium text-sky-300 sm:inline-block">
-              FRA-01
-            </span>
-          </div>
-          <p class="truncate text-xs text-slate-300">
-            {{ store.t.brandTagline }}
-          </p>
-        </div>
-      </RouterLink>
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0E1A30] text-white shadow-xs">
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
+      <!-- Left: Mobile Sidebar Toggle + Hub Location Pill -->
+      <div class="flex items-center gap-2.5">
+        <button
+          type="button"
+          data-testid="mobile-menu-btn"
+          aria-label="Toggle navigation"
+          class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-800/70 text-slate-200 hover:bg-slate-800 lg:hidden"
+          @click="store.isMobileSidebarOpen = true"
+        >
+          <Menu class="h-4 w-4" />
+        </button>
 
+        <div class="flex items-center gap-2 rounded-lg border border-slate-700/70 bg-slate-900/60 px-3 py-1.5">
+          <MapPin class="h-3.5 w-3.5 shrink-0 text-sky-400" />
+          <div class="leading-tight">
+            <div class="flex items-center gap-1.5 text-xs font-semibold text-white">
+              <span>Hub Frankfurt,</span>
+              <span class="font-mono-tabular text-sky-300">FRA-01</span>
+            </div>
+            <p class="hidden text-[10px] text-slate-400 sm:block">
+              {{ store.t.brandTagline }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
         <!-- Ergonomy Mode Switcher -->
         <div
           role="group"
           :aria-label="store.t.ergonomy.label"
-          class="flex items-center rounded-lg border border-slate-700 bg-slate-900/90 p-0.5"
+          class="flex items-center rounded-lg border border-slate-700/90 bg-slate-900/90 p-0.5"
         >
           <button
             type="button"
@@ -50,7 +58,7 @@ const languages: Lang[] = ["de", "en", "id"];
             :aria-pressed="store.ergonomyMode === 'dispatcher'"
             :class="
               store.ergonomyMode === 'dispatcher'
-                ? 'bg-[#1D4ED8] text-white shadow-xs'
+                ? 'bg-[#2563EB] text-white shadow-xs'
                 : 'text-slate-300 hover:text-white'
             "
             class="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-xs"
@@ -66,7 +74,7 @@ const languages: Lang[] = ["de", "en", "id"];
             :aria-pressed="store.ergonomyMode === 'terminal'"
             :class="
               store.ergonomyMode === 'terminal'
-                ? 'bg-[#1D4ED8] text-white shadow-xs'
+                ? 'bg-[#2563EB] text-white shadow-xs'
                 : 'text-slate-300 hover:text-white'
             "
             class="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-xs"
@@ -78,29 +86,24 @@ const languages: Lang[] = ["de", "en", "id"];
           </button>
         </div>
 
-        <!-- REST API & QA Drawer Toggle -->
+        <!-- REST-API: OK Green Live Pill -->
         <button
           type="button"
           data-testid="open-api-drawer"
-          class="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 px-2 py-1 text-[11px] font-medium text-slate-100 transition-colors hover:border-sky-500/60 hover:bg-slate-800 sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-xs"
+          class="flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/20 sm:py-1.5 sm:text-xs"
           @click="store.isApiDrawerOpen = true"
         >
-          <Activity class="h-3.5 w-3.5 text-emerald-400" />
-          <span class="hidden md:inline">{{ store.t.nav.apiInspector }}</span>
+          <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]" />
+          <span class="hidden md:inline">{{ store.t.nav.apiOkPill }}</span>
           <span class="md:hidden">API</span>
-          <span
-            v-if="store.auditLog.length > 0"
-            class="rounded-full bg-emerald-500/20 px-1.5 py-0.2 font-mono-tabular text-[10px] text-emerald-300"
-          >
-            {{ store.auditLog.length }}
-          </span>
+          <Activity class="h-3.5 w-3.5 text-emerald-400" />
         </button>
 
         <!-- Language Switcher DE / EN / ID -->
         <div
           role="group"
           aria-label="Language switcher"
-          class="flex items-center rounded-lg border border-slate-700 bg-slate-900/90 p-0.5"
+          class="flex items-center rounded-lg border border-slate-700/90 bg-slate-900/90 p-0.5"
         >
           <button
             v-for="code in languages"
@@ -110,7 +113,7 @@ const languages: Lang[] = ["de", "en", "id"];
             :aria-pressed="store.lang === code"
             :class="
               store.lang === code
-                ? 'bg-sky-500 text-slate-950'
+                ? 'bg-[#2563EB] text-white'
                 : 'text-slate-300 hover:text-white'
             "
             class="rounded px-1.5 py-1 font-mono-tabular text-[11px] font-semibold uppercase transition-colors sm:px-2 sm:text-xs"
@@ -125,22 +128,25 @@ const languages: Lang[] = ["de", "en", "id"];
           type="button"
           data-testid="reset-demo-btn"
           :title="store.t.nav.resetDemo"
-          class="flex items-center gap-1 rounded-lg border border-slate-700 px-2 py-1 text-[11px] font-medium text-slate-200 transition-colors hover:bg-slate-800 sm:px-2.5 sm:py-1.5 sm:text-xs"
+          class="flex items-center gap-1 rounded-lg border border-slate-700/80 bg-slate-800/60 px-2 py-1 text-[11px] font-medium text-slate-200 transition-colors hover:bg-slate-800 sm:px-2.5 sm:py-1.5 sm:text-xs"
           @click="store.resetDemo()"
         >
           <RotateCcw class="h-3.5 w-3.5" />
-          <span class="hidden lg:inline">{{ store.t.nav.resetDemo }}</span>
+          <span class="hidden xl:inline">{{ store.t.nav.resetDemo }}</span>
         </button>
 
-        <!-- Portfolio Brand Backlink -->
+        <!-- Portfolio Identity Pill -->
         <a
           href="https://devdivo.my.id"
           target="_blank"
           rel="noopener noreferrer"
-          class="hidden items-center gap-1 rounded-lg border border-sky-500/40 bg-sky-500/10 px-2.5 py-1.5 text-xs font-medium text-sky-300 transition-colors hover:bg-sky-500/20 xl:flex"
+          class="hidden items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-800/70 px-2.5 py-1 text-xs font-medium text-slate-100 transition-colors hover:border-sky-500/60 hover:bg-slate-800 xl:flex"
         >
-          <span>{{ store.t.nav.portfolio }}</span>
-          <ExternalLink class="h-3 w-3" />
+          <span class="flex h-5 w-5 items-center justify-center rounded-full bg-slate-700 font-mono-tabular text-[10px] font-bold text-sky-300">
+            DR
+          </span>
+          <span>devdivo.my.id</span>
+          <ExternalLink class="h-3 w-3 text-slate-400" />
         </a>
       </div>
     </div>

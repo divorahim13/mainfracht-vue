@@ -3,9 +3,20 @@ import type { CargoPriority, DockState, Lang, ShipmentStatus } from "../domain/t
 export interface TranslationPack {
   brandTagline: string;
   hubLocation: string;
+  sidebar: {
+    dashboard: string;
+    terminal: string;
+    disposition: string;
+    shipments: string;
+    apiMonitor: string;
+    settings: string;
+    systemOnline: string;
+    regionLabel: string;
+  };
   nav: {
     workbench: string;
     apiInspector: string;
+    apiOkPill: string;
     resetDemo: string;
     portfolio: string;
     impressum: string;
@@ -40,6 +51,8 @@ export interface TranslationPack {
   dockBoard: {
     title: string;
     subtitle: string;
+    liveStatusPill: string;
+    allZones: string;
     zoneLabel: string;
     maxTons: string;
     free: string;
@@ -135,10 +148,21 @@ export interface TranslationPack {
 export const DICTIONARIES: Record<Lang, TranslationPack> = {
   de: {
     brandTagline: "Yard & Rampen-Leitstand",
-    hubLocation: "Hub Frankfurt-Süd (FRA-01)",
+    hubLocation: "Hub Frankfurt, FRA-01",
+    sidebar: {
+      dashboard: "Dashboard",
+      terminal: "Rampen-Terminal",
+      disposition: "Disposition",
+      shipments: "Sendungen",
+      apiMonitor: "API Monitor",
+      settings: "Einstellungen",
+      systemOnline: "System Online",
+      regionLabel: "Frankfurt Rhein-Main",
+    },
     nav: {
       workbench: "Leitstand",
-      apiInspector: "REST-API & QA",
+      apiInspector: "REST-API: OK",
+      apiOkPill: "REST-API: OK",
       resetDemo: "Reset",
       portfolio: "devdivo.my.id",
       impressum: "Impressum",
@@ -179,6 +203,8 @@ export const DICTIONARIES: Record<Lang, TranslationPack> = {
     dockBoard: {
       title: "Rampen-Belegungsboard (Tor R1–R8)",
       subtitle: "Live-Status je Verladetor inkl. maximaler Traglast",
+      liveStatusPill: "Live-Status · Auto-Tor verfügbar",
+      allZones: "Alle Tore",
       zoneLabel: "Sektor",
       maxTons: "max.",
       free: "Frei",
@@ -291,10 +317,21 @@ export const DICTIONARIES: Record<Lang, TranslationPack> = {
   },
   en: {
     brandTagline: "Yard & Dock Control Tower",
-    hubLocation: "Frankfurt South Hub (FRA-01)",
+    hubLocation: "Hub Frankfurt, FRA-01",
+    sidebar: {
+      dashboard: "Dashboard",
+      terminal: "Dock Terminal",
+      disposition: "Dispatch Bays",
+      shipments: "Shipments",
+      apiMonitor: "API Monitor",
+      settings: "Settings",
+      systemOnline: "System Online",
+      regionLabel: "Frankfurt Rhine-Main",
+    },
     nav: {
       workbench: "Control Tower",
-      apiInspector: "REST API & QA",
+      apiInspector: "REST-API: OK",
+      apiOkPill: "REST-API: OK",
       resetDemo: "Reset",
       portfolio: "devdivo.my.id",
       impressum: "Legal Notice",
@@ -335,6 +372,8 @@ export const DICTIONARIES: Record<Lang, TranslationPack> = {
     dockBoard: {
       title: "Dock Bay Board (Bay R1–R8)",
       subtitle: "Live dock occupancy & weight limits across all gates",
+      liveStatusPill: "Live Status · Auto-Bay ready",
+      allZones: "All Bays",
       zoneLabel: "Zone",
       maxTons: "max",
       free: "Free",
@@ -447,10 +486,21 @@ export const DICTIONARIES: Record<Lang, TranslationPack> = {
   },
   id: {
     brandTagline: "Pusat Kontrol Yard & Dermaga",
-    hubLocation: "Hub Frankfurt-Selatan (FRA-01)",
+    hubLocation: "Hub Frankfurt, FRA-01",
+    sidebar: {
+      dashboard: "Dashboard",
+      terminal: "Terminal Dermaga",
+      disposition: "Disposisi Pintu",
+      shipments: "Pengiriman",
+      apiMonitor: "API Monitor",
+      settings: "Pengaturan",
+      systemOnline: "Sistem Online",
+      regionLabel: "Frankfurt Rhein-Main",
+    },
     nav: {
       workbench: "Leitstand",
-      apiInspector: "REST-API & QA",
+      apiInspector: "REST-API: OK",
+      apiOkPill: "REST-API: OK",
       resetDemo: "Reset",
       portfolio: "devdivo.my.id",
       impressum: "Impressum",
@@ -491,6 +541,8 @@ export const DICTIONARIES: Record<Lang, TranslationPack> = {
     dockBoard: {
       title: "Papan Status Pintu Dermaga (Tor R1–R8)",
       subtitle: "Status live setiap pintu muat beserta batas kapasitas tonase",
+      liveStatusPill: "Status Live · Auto-Pintu siap",
+      allZones: "Semua Pintu",
       zoneLabel: "Zona",
       maxTons: "maks",
       free: "Kosong",

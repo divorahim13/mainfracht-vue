@@ -24,10 +24,22 @@ interface ApiResponsePayload {
   reason?: string;
 }
 
+export type SidebarSection =
+  | "dashboard"
+  | "terminal"
+  | "disposition"
+  | "shipments"
+  | "api"
+  | "settings";
+
 export const useLogisticsStore = defineStore("logistics", () => {
   const lang = ref<Lang>("de");
   const ergonomyMode = ref<ErgonomyMode>("dispatcher");
   const activeJourneyStep = ref<number>(0);
+  const activeSection = ref<SidebarSection>("dashboard");
+  const zoneFilter = ref<"alle" | DockBay["zone"]>("alle");
+  const isMobileSidebarOpen = ref(false);
+  const isSettingsDrawerOpen = ref(false);
 
   const docks = ref<DockBay[]>([]);
   const shipments = ref<Shipment[]>([]);
@@ -56,6 +68,12 @@ export const useLogisticsStore = defineStore("logistics", () => {
   const openApiSpec = ref<Record<string, unknown> | null>(null);
 
   const t = computed(() => DICTIONARIES[lang.value]);
+
+  const filteredDocks = computed(() =>
+    zoneFilter.value === "alle"
+      ? docks.value
+      : docks.value.filter((d) => d.zone === zoneFilter.value),
+  );
 
   const filteredShipments = computed(() =>
     filterAndSortShipments(shipments.value, {
@@ -255,6 +273,11 @@ export const useLogisticsStore = defineStore("logistics", () => {
   function setErgonomyMode(mode: ErgonomyMode): void {
     ergonomyMode.value = mode;
     activeJourneyStep.value = 3;
+    if (mode === "terminal") {
+      activeSection.value = "terminal";
+    } else if (activeSection.value === "terminal") {
+      activeSection.value = "dashboard";
+    }
   }
 
   function filterByStatus(status: ShipmentStatus | "alle"): void {
@@ -262,11 +285,51 @@ export const useLogisticsStore = defineStore("logistics", () => {
     activeJourneyStep.value = 0;
   }
 
+  function selectSidebarSection(section: SidebarSection): void {
+    activeSection.value = section;
+    isMobileSidebarOpen.value = false;
+    if (section === "terminal") {
+      setErgonomyMode("terminal");
+      return;
+    }
+    if (section === "api") {
+      isApiDrawerOpen.value = true;
+      return;
+    }
+    if (section === "settings") {
+      isSettingsDrawerOpen.value = true;
+      return;
+    }
+    if (section === "dashboard" || section === "disposition") {
+      if (ergonomyMode.value === "terminal") {
+        ergonomyMode.value = "dispatcher";
+      }
+    }
+    if (typeof document !== "undefined") {
+      const targetId =
+        section === "disposition"
+          ? "dock-board-section"
+          : section === "shipments"
+            ? "shipment-table-section"
+            : null;
+      if (targetId) {
+        document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+  }
+
   return {
     lang,
     ergonomyMode,
     activeJourneyStep,
+    activeSection,
+    zoneFilter,
+    isMobileSidebarOpen,
+    isSettingsDrawerOpen,
     docks,
+    filteredDocks,
     shipments,
     filteredShipments,
     metrics,
@@ -295,5 +358,6 @@ export const useLogisticsStore = defineStore("logistics", () => {
     fetchOpenApiSpec,
     setErgonomyMode,
     filterByStatus,
+    selectSidebarSection,
   };
 });
