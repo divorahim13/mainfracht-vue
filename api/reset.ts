@@ -1,0 +1,12 @@
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { resetYardStore } from "../src/server/handlers";
+import { handleOptions, sendApiResult } from "./_adapter";
+
+export default function handler(req: VercelRequest, res: VercelResponse): void {
+  if (handleOptions(req, res)) return;
+  if (req.method !== "POST") {
+    sendApiResult(res, { status: 405, body: { error: "method_not_allowed" } });
+    return;
+  }
+  sendApiResult(res, resetYardStore());
+}
