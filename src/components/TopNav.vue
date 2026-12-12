@@ -16,21 +16,21 @@ const languages: Lang[] = ["de", "en", "id"];
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0E1A30] text-white shadow-xs">
-    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
-      <!-- Left: Mobile Sidebar Toggle + Hub Location Pill -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0D1A30] text-white shadow-xs">
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-5">
+      <!-- Left: Mobile Menu + Hub Location -->
       <div class="flex items-center gap-2.5">
         <button
           type="button"
           data-testid="mobile-menu-btn"
           aria-label="Toggle navigation"
-          class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-800/70 text-slate-200 hover:bg-slate-800 lg:hidden"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-800/70 text-slate-200 hover:bg-slate-800 lg:hidden"
           @click="store.isMobileSidebarOpen = true"
         >
           <Menu class="h-4 w-4" />
         </button>
 
-        <div class="flex items-center gap-2 rounded-lg border border-slate-700/70 bg-slate-900/60 px-3 py-1.5">
+        <div class="flex items-center gap-2 rounded-lg bg-slate-800/45 px-2.5 py-1 ring-1 ring-slate-700/50">
           <MapPin class="h-3.5 w-3.5 shrink-0 text-sky-400" />
           <div class="leading-tight">
             <div class="flex items-center gap-1.5 text-xs font-semibold text-white">
@@ -45,12 +45,12 @@ const languages: Lang[] = ["de", "en", "id"];
       </div>
 
       <!-- Right Controls -->
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
         <!-- Ergonomy Mode Switcher -->
         <div
           role="group"
           :aria-label="store.t.ergonomy.label"
-          class="flex items-center rounded-lg border border-slate-700/90 bg-slate-900/90 p-0.5"
+          class="flex items-center rounded-lg border border-slate-700/80 bg-slate-900/85 p-0.5"
         >
           <button
             type="button"
@@ -61,7 +61,7 @@ const languages: Lang[] = ["de", "en", "id"];
                 ? 'bg-[#2563EB] text-white shadow-xs'
                 : 'text-slate-300 hover:text-white'
             "
-            class="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-xs"
+            class="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors sm:gap-1.5 sm:px-2.5 sm:text-xs"
             @click="store.setErgonomyMode('dispatcher')"
           >
             <Monitor class="h-3.5 w-3.5 shrink-0" />
@@ -77,7 +77,7 @@ const languages: Lang[] = ["de", "en", "id"];
                 ? 'bg-[#2563EB] text-white shadow-xs'
                 : 'text-slate-300 hover:text-white'
             "
-            class="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-xs"
+            class="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors sm:gap-1.5 sm:px-2.5 sm:text-xs"
             @click="store.setErgonomyMode('terminal')"
           >
             <TabletSmartphone class="h-3.5 w-3.5 shrink-0" />
@@ -90,7 +90,7 @@ const languages: Lang[] = ["de", "en", "id"];
         <button
           type="button"
           data-testid="open-api-drawer"
-          class="flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/20 sm:py-1.5 sm:text-xs"
+          class="flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/20 sm:text-xs"
           @click="store.isApiDrawerOpen = true"
         >
           <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]" />
@@ -103,7 +103,7 @@ const languages: Lang[] = ["de", "en", "id"];
         <div
           role="group"
           aria-label="Language switcher"
-          class="flex items-center rounded-lg border border-slate-700/90 bg-slate-900/90 p-0.5"
+          class="flex items-center rounded-lg border border-slate-700/80 bg-slate-900/85 p-0.5"
         >
           <button
             v-for="code in languages"
@@ -128,7 +128,7 @@ const languages: Lang[] = ["de", "en", "id"];
           type="button"
           data-testid="reset-demo-btn"
           :title="store.t.nav.resetDemo"
-          class="flex items-center gap-1 rounded-lg border border-slate-700/80 bg-slate-800/60 px-2 py-1 text-[11px] font-medium text-slate-200 transition-colors hover:bg-slate-800 sm:px-2.5 sm:py-1.5 sm:text-xs"
+          class="flex items-center gap-1 rounded-lg border border-slate-700/75 bg-slate-800/60 px-2 py-1 text-[11px] font-medium text-slate-200 transition-colors hover:bg-slate-800 sm:px-2.5 sm:text-xs"
           @click="store.resetDemo()"
         >
           <RotateCcw class="h-3.5 w-3.5" />
@@ -140,7 +140,7 @@ const languages: Lang[] = ["de", "en", "id"];
           href="https://devdivo.my.id"
           target="_blank"
           rel="noopener noreferrer"
-          class="hidden items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-800/70 px-2.5 py-1 text-xs font-medium text-slate-100 transition-colors hover:border-sky-500/60 hover:bg-slate-800 xl:flex"
+          class="hidden items-center gap-1.5 rounded-lg border border-slate-700/75 bg-slate-800/70 px-2.5 py-1 text-xs font-medium text-slate-100 transition-colors hover:border-sky-500/60 hover:bg-slate-800 xl:flex"
         >
           <span class="flex h-5 w-5 items-center justify-center rounded-full bg-slate-700 font-mono-tabular text-[10px] font-bold text-sky-300">
             DR

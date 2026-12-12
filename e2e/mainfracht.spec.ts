@@ -9,14 +9,31 @@ test.beforeEach(async ({ page, request }) => {
   await expect(page.getByTestId("dock-card-R1")).toBeVisible();
 });
 
-test("full dispatch workflow: 1-click auto-assign, create arrival, ergonomy switch, REST health & languages", async ({
+test("end-to-end Yard & Dispatch workflows: KPI filter, search, Auto-Tor, release dock, detail drawer, create & delete, API, terminal & i18n", async ({
   page,
 }) => {
-  // 1. Auto-assign cold-chain tour shp-107 (MF-2027-8847) to free Kühl-Sektor bay R8
+  // 1. KPI click-filter (Delayed -> All)
+  await page.getByTestId("kpi-delayed").click();
+  await expect(page.getByTestId("shipment-row-shp-103")).toBeVisible();
+  await expect(page.getByTestId("shipment-row-shp-106")).toBeHidden();
+  await page.getByTestId("kpi-delayed").click();
+  await expect(page.getByTestId("shipment-row-shp-106")).toBeVisible();
+
+  // 2. Search input filter
+  await page.getByTestId("shipment-search").fill("Dachser");
+  await expect(page.getByTestId("shipment-row-shp-102")).toBeVisible();
+  await expect(page.getByTestId("shipment-row-shp-103")).toBeHidden();
+  await page.getByTestId("shipment-search").fill("");
+
+  // 3. Auto-assign cold-chain tour shp-107 (MF-2027-8847) to free Kühl-Sektor bay R8
   await page.getByTestId("auto-assign-shp-107").click();
   await expect(page.getByTestId("dock-card-R8")).toContainText("MF-2027-8847");
 
-  // 2. Create a new shipment via modal -> POST /api/shipments
+  // 4. Release Dock R1 via inline Tor räumen button
+  await page.getByTestId("release-dock-R1").click();
+  await expect(page.getByTestId("dock-card-R1")).toContainText("Frei");
+
+  // 5. Create a new shipment via modal -> POST /api/shipments
   await page.getByTestId("new-shipment-btn").click();
   await expect(page.getByTestId("create-shipment-modal")).toBeVisible();
   await page.getByTestId("input-reference").fill("MF-2027-888");
@@ -24,40 +41,51 @@ test("full dispatch workflow: 1-click auto-assign, create arrival, ergonomy swit
   await expect(page.getByTestId("create-shipment-modal")).toBeHidden();
   await expect(page.locator("body")).toContainText("MF-2027-888");
 
-  // 3. Dock Zone filter (Kühl-Sektor -> R7/R8 only -> Alle)
+  // 6. Edit & Complete via Detail Drawer (shp-108)
+  await page.getByTestId("inspect-shp-108").click();
+  await expect(page.getByTestId("shipment-detail-drawer")).toBeVisible();
+  await page.getByTestId("drawer-dock-select").selectOption("R1");
+  await page.getByTestId("drawer-save-btn").click();
+  await expect(page.getByTestId("dock-card-R1")).toContainText("MF-2027-8848");
+
+  // 7. Dock Zone filter (Kühl-Sektor -> R7/R8 only -> Alle)
   await page.getByTestId("dock-zone-filter").selectOption("Kühl-Sektor");
   await expect(page.getByTestId("dock-card-R8")).toBeVisible();
   await expect(page.getByTestId("dock-card-R1")).toBeHidden();
   await page.getByTestId("dock-zone-filter").selectOption("alle");
 
-  // 4. Sidebar & Ergonomy mode toggle to Rampen-Terminal Touch
+  // 8. Sidebar & Ergonomy mode toggle to Rampen-Terminal Touch (wait for CSS transition)
   await page.getByTestId("sidebar-terminal").click();
   await expect(page.getByTestId("shipment-card-shp-101")).toBeVisible();
-  await page.screenshot({ path: `${ARTIFACT_DIR}/mf_vue_v2_terminal_1280.png` });
-
-  // Switch back to Disponent Classic via TopNav
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: `${ARTIFACT_DIR}/mf_vue_v3_terminal_1280.png` });
   await page.getByTestId("mode-dispatcher").click();
 
-  // 5. REST API & QA inspector drawer
+  // 9. REST API & QA inspector drawer (Health + OpenAPI 3.1)
   await page.getByTestId("open-api-drawer").click();
   await expect(page.getByTestId("api-qa-drawer")).toBeVisible();
   await page.getByTestId("run-healthcheck-btn").click();
   await expect(page.getByTestId("health-json-preview")).toContainText('"ok": true');
+  await page.getByTestId("fetch-openapi-btn").click();
+  await expect(page.getByTestId("api-qa-drawer")).toContainText('"openapi": "3.1.0"');
   await page.getByTestId("close-api-drawer").click();
 
-  // 6. Language switching DE -> EN -> ID -> DE
+  // 10. Language switching DE -> EN -> ID -> DE + Reset Demo
   await page.getByTestId("lang-en").click();
   await expect(page.locator("h1")).toContainText("Real-Time Truck Arrival");
   await page.getByTestId("lang-id").click();
   await expect(page.locator("h1")).toContainText("Disposisi Truk");
   await page.getByTestId("lang-de").click();
   await expect(page.locator("h1")).toContainText("Echtzeit-Disposition");
+  await page.getByTestId("reset-demo-btn").click();
+  await expect(page.getByTestId("dock-card-R1")).toContainText("MF-2027-8841");
 });
 
-test("zero horizontal overflow across 1280, 768, and 390 viewports + capture QA screenshots", async ({
+test("zero horizontal overflow across 1440, 1280, 768, and 390 viewports + capture QA screenshots", async ({
   page,
 }) => {
   const viewports = [
+    { name: "desktop_wide", width: 1440, height: 900 },
     { name: "desktop", width: 1280, height: 820 },
     { name: "tablet", width: 768, height: 1024 },
     { name: "mobile", width: 390, height: 844 },
@@ -70,14 +98,15 @@ test("zero horizontal overflow across 1280, 768, and 390 viewports + capture QA 
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
     expect(hasHorizontalOverflow, `Horizontal overflow detected at ${vp.width}px`).toBe(false);
-    await page.screenshot({
-      path: `${ARTIFACT_DIR}/mf_vue_v2_${vp.name}_${vp.width}.png`,
-      fullPage: true,
-    });
-    if (vp.width === 1280) {
+    if (vp.width >= 1280) {
       await page.screenshot({
-        path: `${ARTIFACT_DIR}/mf_vue_v2_above_fold_1280.png`,
+        path: `${ARTIFACT_DIR}/mf_vue_v3_above_fold_${vp.width}.png`,
         fullPage: false,
+      });
+    } else {
+      await page.screenshot({
+        path: `${ARTIFACT_DIR}/mf_vue_v3_${vp.name}_${vp.width}.png`,
+        fullPage: true,
       });
     }
   }

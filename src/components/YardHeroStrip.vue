@@ -3,7 +3,6 @@ import {
   Activity,
   AlertTriangle,
   Clock,
-  Plus,
   Truck,
 } from "lucide-vue-next";
 import { computed } from "vue";
@@ -11,7 +10,7 @@ import { useLogisticsStore } from "../stores/logisticsStore";
 
 const store = useLogisticsStore();
 
-const donutCircumference = 2 * Math.PI * 18;
+const donutCircumference = 2 * Math.PI * 17;
 const donutOffset = computed(() => {
   const pct = Math.min(100, Math.max(0, store.metrics.dockUtilizationPct));
   return donutCircumference * (1 - pct / 100);
@@ -19,47 +18,52 @@ const donutOffset = computed(() => {
 </script>
 
 <template>
-  <section class="space-y-4">
-    <!-- Angled Dark-Navy Hero Control Banner + Inline 4-Step User-Journey -->
-    <div class="relative overflow-hidden rounded-2xl border border-slate-800/80 bg-[#0D1B35] text-white shadow-sm">
-      <!-- Right Architectural Freight Facility Image + Diagonal Dark Gradient Blend -->
-      <div class="pointer-events-none absolute inset-y-0 right-0 hidden w-[46%] lg:block">
+  <section class="space-y-3">
+    <!-- Compact Reference-Matched Diagonal Blend Hero Banner -->
+    <div class="relative overflow-hidden rounded-2xl border border-slate-300/60 bg-gradient-to-r from-[#132645] via-[#274675] to-[#7492B8] text-white shadow-xs">
+      <!-- Right Bright Architectural Freight Hub Image with Clean Angled Glass Transition -->
+      <div class="pointer-events-none absolute inset-y-0 right-0 hidden w-[50%] lg:block">
         <img
           src="/images/hub-frankfurt-yard.jpg"
           alt="Frankfurt Freight Hub Tor R1-R8"
-          class="h-full w-full object-cover object-center opacity-90"
+          class="h-full w-full object-cover object-center"
         />
+        <!-- Crisp Diagonal Blue-Steel Blend Leaving Warehouse Bright & Daylight Clear -->
         <div
           class="absolute inset-0"
           style="
             background: linear-gradient(
-              105deg,
-              #0d1b35 8%,
-              rgba(13, 27, 53, 0.88) 28%,
-              rgba(13, 27, 53, 0.25) 62%,
-              rgba(13, 27, 53, 0.1) 100%
+              108deg,
+              #1c355e 4%,
+              rgba(38, 69, 117, 0.92) 22%,
+              rgba(96, 128, 168, 0.35) 40%,
+              rgba(255, 255, 255, 0) 58%
             );
           "
+        />
+        <!-- Subtle Diagonal Glass Streak matching High-Tech Mockup -->
+        <div
+          class="absolute inset-y-0 left-[20%] w-16 -skew-x-12 bg-gradient-to-r from-white/0 via-white/15 to-white/0"
         />
       </div>
 
       <!-- Content Overlay -->
-      <div class="relative z-10 flex flex-col justify-between gap-4 p-4 sm:p-6">
-        <!-- 4-Step Horizontal GUI-PoC Journey Strip -->
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/10 pb-3">
+      <div class="relative z-10 flex flex-col justify-between gap-2.5 px-4 py-3.5 sm:px-5 sm:py-4">
+        <!-- 4-Step Inline Journey Track -->
+        <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
           <button
             v-for="(step, idx) in store.t.hero.steps"
             :key="step.title"
             type="button"
-            class="group inline-flex items-center gap-2 text-left transition-colors"
+            class="group inline-flex items-center gap-1.5 text-left transition-colors"
             @click="store.activeJourneyStep = idx"
           >
             <span
               class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-all"
               :class="
                 store.activeJourneyStep === idx
-                  ? 'border-sky-300 bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]'
-                  : 'border-slate-500 bg-slate-900/60 group-hover:border-sky-400'
+                  ? 'border-sky-300 bg-[#3B82F6] shadow-[0_0_10px_rgba(59,130,246,0.9)]'
+                  : 'border-slate-300/60 bg-slate-900/35 group-hover:border-white'
               "
             >
               <span
@@ -68,62 +72,42 @@ const donutOffset = computed(() => {
               />
             </span>
             <span
-              class="text-xs font-medium tracking-tight"
+              class="text-xs tracking-tight drop-shadow-xs"
               :class="
                 store.activeJourneyStep === idx
                   ? 'font-semibold text-white'
-                  : 'text-slate-300 group-hover:text-white'
+                  : 'font-medium text-slate-200/90 group-hover:text-white'
               "
             >
               {{ step.title }}
             </span>
             <span
               v-if="idx < store.t.hero.steps.length - 1"
-              class="hidden h-px w-6 bg-slate-600/80 xl:inline-block"
+              class="hidden h-px w-5 bg-slate-300/40 xl:inline-block"
             />
           </button>
         </div>
 
-        <!-- Headline + Actions + Live Gateway Badge -->
-        <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-          <div class="max-w-2xl space-y-2">
+        <!-- Headline & Gateway Pill -->
+        <div class="flex flex-col justify-between gap-2 lg:flex-row lg:items-end">
+          <div class="max-w-xl space-y-1">
             <h1
-              class="font-display font-bold tracking-tight text-white"
-              :class="store.ergonomyMode === 'terminal' ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'"
+              class="font-display font-bold tracking-tight text-white drop-shadow-xs"
+              :class="store.ergonomyMode === 'terminal' ? 'text-xl sm:text-2xl' : 'text-lg sm:text-[22px]'"
             >
               {{ store.t.hero.title }}
             </h1>
-            <p class="text-xs leading-relaxed text-slate-300 sm:text-sm">
+            <p class="text-xs leading-relaxed text-slate-100/90">
               {{ store.t.hero.subtitle }}
             </p>
-            <div class="flex flex-wrap items-center gap-2.5 pt-1">
-              <button
-                type="button"
-                data-testid="new-shipment-btn"
-                class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] font-semibold text-white shadow-xs transition-colors hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-sky-400"
-                :class="store.ergonomyMode === 'terminal' ? 'min-h-12 px-4 text-sm' : 'px-3.5 py-2 text-xs'"
-                @click="store.isCreateModalOpen = true"
-              >
-                <Plus class="h-4 w-4" />
-                <span>{{ store.t.hero.newShipmentBtn }}</span>
-              </button>
-
-              <span class="rounded-md bg-white/10 px-2.5 py-1 text-[11px] font-medium text-sky-200 ring-1 ring-white/15">
-                {{
-                  store.ergonomyMode === "terminal"
-                    ? store.t.ergonomy.terminalHint
-                    : store.t.ergonomy.dispatcherHint
-                }}
-              </span>
-            </div>
           </div>
 
           <div class="flex items-center gap-2 self-start lg:self-end">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-950/75 px-3 py-1 font-mono-tabular text-[11px] font-semibold text-slate-100 ring-1 ring-white/15 backdrop-blur-xs">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-950/70 px-2.5 py-1 font-mono-tabular text-[11px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-xs">
               <span class="h-1.5 w-1.5 rounded-full bg-emerald-400" />
               FRA-SÜD GATEWAY
             </span>
-            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-1 font-mono-tabular text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-400/40 backdrop-blur-xs">
+            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/25 px-2.5 py-1 font-mono-tabular text-[11px] font-semibold text-emerald-200 ring-1 ring-emerald-400/50 backdrop-blur-xs">
               <Activity class="h-3 w-3" />
               Live
             </span>
@@ -131,48 +115,46 @@ const donutOffset = computed(() => {
         </div>
 
         <!-- Mobile / Tablet Hub Photo Strip -->
-        <div class="relative h-28 overflow-hidden rounded-xl border border-white/15 lg:hidden">
+        <div class="relative mt-1 h-24 overflow-hidden rounded-xl border border-white/20 lg:hidden">
           <img
             src="/images/hub-frankfurt-yard.jpg"
             alt="Frankfurt Freight Hub Tor R1-R8"
             class="h-full w-full object-cover"
           />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#0D1B35]/70 via-transparent to-transparent" />
         </div>
       </div>
     </div>
 
-    <!-- High-Tech 4 KPI Cards with Micro Sparklines & Radial Donut -->
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+    <!-- High-Tech 4 KPI Cards with Wide Multi-Peak Sparklines & Radial Donut -->
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <!-- KPI 1: Delayed -->
       <button
         type="button"
         data-testid="kpi-delayed"
         :class="[
           store.statusFilter === 'verspaetet'
-            ? 'border-red-400 ring-2 ring-red-500/80'
+            ? 'border-red-400 ring-2 ring-red-500/75'
             : 'border-slate-200/90 hover:border-red-300',
           store.ergonomyMode === 'terminal' ? 'border-2' : '',
         ]"
-        class="flex items-center justify-between gap-2 rounded-2xl border bg-white p-3.5 text-left shadow-xs transition-all sm:p-4"
+        class="flex items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-3 text-left shadow-xs transition-all"
         @click="store.filterByStatus(store.statusFilter === 'verspaetet' ? 'alle' : 'verspaetet')"
       >
         <div class="min-w-0">
           <div class="flex items-center gap-2.5">
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-red-50 text-[#DC2626] ring-1 ring-red-100">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-50 text-[#DC2626] ring-1 ring-red-100">
               <AlertTriangle class="h-4 w-4" />
             </span>
-            <span class="font-mono-tabular text-2xl font-bold text-slate-950 sm:text-3xl">
+            <span class="font-mono-tabular text-2xl font-bold text-slate-950">
               {{ store.metrics.delayed }}
             </span>
           </div>
-          <div class="mt-2 truncate text-xs font-semibold text-slate-700">
+          <div class="mt-1 truncate text-xs font-semibold text-slate-600">
             {{ store.t.kpis.delayed }}
           </div>
         </div>
 
-        <!-- Crimson Trend Sparkline -->
-        <svg viewBox="0 0 68 32" class="hidden h-9 w-16 shrink-0 sm:block" aria-hidden="true">
+        <svg viewBox="0 0 96 38" class="hidden h-10 w-22 shrink-0 sm:block" aria-hidden="true">
           <defs>
             <linearGradient id="mf-red-grad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#DC2626" stop-opacity="0.22" />
@@ -180,11 +162,11 @@ const donutOffset = computed(() => {
             </linearGradient>
           </defs>
           <path
-            d="M2,24 Q12,24 18,16 T34,20 T50,10 T66,18 L66,30 L2,30 Z"
+            d="M2,32 C12,32 18,22 28,24 C38,26 42,10 52,18 C62,26 70,8 80,14 C86,18 90,22 94,16 L94,36 L2,36 Z"
             fill="url(#mf-red-grad)"
           />
           <path
-            d="M2,24 Q12,24 18,16 T34,20 T50,10 T66,18"
+            d="M2,32 C12,32 18,22 28,24 C38,26 42,10 52,18 C62,26 70,8 80,14 C86,18 90,22 94,16"
             fill="none"
             stroke="#DC2626"
             stroke-width="2"
@@ -199,29 +181,28 @@ const donutOffset = computed(() => {
         data-testid="kpi-inyard"
         :class="[
           store.statusFilter === 'im_hof'
-            ? 'border-blue-400 ring-2 ring-blue-500/80'
+            ? 'border-blue-400 ring-2 ring-blue-500/75'
             : 'border-slate-200/90 hover:border-blue-300',
           store.ergonomyMode === 'terminal' ? 'border-2' : '',
         ]"
-        class="flex items-center justify-between gap-2 rounded-2xl border bg-white p-3.5 text-left shadow-xs transition-all sm:p-4"
+        class="flex items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-3 text-left shadow-xs transition-all"
         @click="store.filterByStatus(store.statusFilter === 'im_hof' ? 'alle' : 'im_hof')"
       >
         <div class="min-w-0">
           <div class="flex items-center gap-2.5">
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB] ring-1 ring-blue-100">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-[#2563EB] ring-1 ring-blue-100">
               <Clock class="h-4 w-4" />
             </span>
-            <span class="font-mono-tabular text-2xl font-bold text-slate-950 sm:text-3xl">
+            <span class="font-mono-tabular text-2xl font-bold text-slate-950">
               {{ store.metrics.inYard }}
             </span>
           </div>
-          <div class="mt-2 truncate text-xs font-semibold text-slate-700">
+          <div class="mt-1 truncate text-xs font-semibold text-slate-600">
             {{ store.t.kpis.inYard }}
           </div>
         </div>
 
-        <!-- Cobalt Blue Trend Sparkline -->
-        <svg viewBox="0 0 68 32" class="hidden h-9 w-16 shrink-0 sm:block" aria-hidden="true">
+        <svg viewBox="0 0 96 38" class="hidden h-10 w-22 shrink-0 sm:block" aria-hidden="true">
           <defs>
             <linearGradient id="mf-blue-grad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#2563EB" stop-opacity="0.2" />
@@ -229,11 +210,11 @@ const donutOffset = computed(() => {
             </linearGradient>
           </defs>
           <path
-            d="M2,22 Q14,26 22,18 T40,14 T54,20 T66,12 L66,30 L2,30 Z"
+            d="M2,28 C14,24 20,30 32,20 C42,12 50,24 62,14 C72,6 82,18 94,10 L94,36 L2,36 Z"
             fill="url(#mf-blue-grad)"
           />
           <path
-            d="M2,22 Q14,26 22,18 T40,14 T54,20 T66,12"
+            d="M2,28 C14,24 20,30 32,20 C42,12 50,24 62,14 C72,6 82,18 94,10"
             fill="none"
             stroke="#2563EB"
             stroke-width="2"
@@ -248,29 +229,28 @@ const donutOffset = computed(() => {
         data-testid="kpi-atdock"
         :class="[
           store.statusFilter === 'an_rampe'
-            ? 'border-emerald-400 ring-2 ring-emerald-500/80'
+            ? 'border-emerald-400 ring-2 ring-emerald-500/75'
             : 'border-slate-200/90 hover:border-emerald-300',
           store.ergonomyMode === 'terminal' ? 'border-2' : '',
         ]"
-        class="flex items-center justify-between gap-2 rounded-2xl border bg-white p-3.5 text-left shadow-xs transition-all sm:p-4"
+        class="flex items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-3 text-left shadow-xs transition-all"
         @click="store.filterByStatus(store.statusFilter === 'an_rampe' ? 'alle' : 'an_rampe')"
       >
         <div class="min-w-0">
           <div class="flex items-center gap-2.5">
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#059669] ring-1 ring-emerald-100">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-[#059669] ring-1 ring-emerald-100">
               <Truck class="h-4 w-4" />
             </span>
-            <span class="font-mono-tabular text-2xl font-bold text-slate-950 sm:text-3xl">
+            <span class="font-mono-tabular text-2xl font-bold text-slate-950">
               {{ store.metrics.atDock }}
             </span>
           </div>
-          <div class="mt-2 truncate text-xs font-semibold text-slate-700">
+          <div class="mt-1 truncate text-xs font-semibold text-slate-600">
             {{ store.t.kpis.atDock }}
           </div>
         </div>
 
-        <!-- Emerald Trend Sparkline -->
-        <svg viewBox="0 0 68 32" class="hidden h-9 w-16 shrink-0 sm:block" aria-hidden="true">
+        <svg viewBox="0 0 96 38" class="hidden h-10 w-22 shrink-0 sm:block" aria-hidden="true">
           <defs>
             <linearGradient id="mf-green-grad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#059669" stop-opacity="0.22" />
@@ -278,11 +258,11 @@ const donutOffset = computed(() => {
             </linearGradient>
           </defs>
           <path
-            d="M2,26 Q14,16 24,20 T44,12 T66,18 L66,30 L2,30 Z"
+            d="M2,30 C14,20 22,26 34,18 C44,10 56,22 68,12 C78,6 86,16 94,14 L94,36 L2,36 Z"
             fill="url(#mf-green-grad)"
           />
           <path
-            d="M2,26 Q14,16 24,20 T44,12 T66,18"
+            d="M2,30 C14,20 22,26 34,18 C44,10 56,22 68,12 C78,6 86,16 94,14"
             fill="none"
             stroke="#059669"
             stroke-width="2"
@@ -291,53 +271,53 @@ const donutOffset = computed(() => {
         </svg>
       </button>
 
-      <!-- KPI 4: Dock Utilization Donut + Histogram -->
+      <!-- KPI 4: Dock Utilization Donut + 7-Bar Histogram -->
       <button
         type="button"
         :class="store.ergonomyMode === 'terminal' ? 'border-2 border-slate-900' : 'border-slate-200/90'"
-        class="flex items-center justify-between gap-2 rounded-2xl border bg-white p-3.5 text-left shadow-xs transition-all hover:border-blue-300 sm:p-4"
+        class="flex items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-3 text-left shadow-xs transition-all hover:border-blue-300"
         @click="store.filterByStatus('alle')"
       >
         <div class="flex min-w-0 items-center gap-3">
-          <!-- Dynamic Radial Donut Ring -->
           <svg viewBox="0 0 44 44" class="h-11 w-11 shrink-0 -rotate-90" aria-hidden="true">
             <circle
               cx="22"
               cy="22"
-              r="18"
+              r="17"
               fill="none"
               stroke="#E2E8F0"
-              stroke-width="5"
+              stroke-width="6"
             />
             <circle
               cx="22"
               cy="22"
-              r="18"
+              r="17"
               fill="none"
               stroke="#2563EB"
-              stroke-width="5"
+              stroke-width="6"
               stroke-linecap="round"
               :stroke-dasharray="donutCircumference"
               :stroke-dashoffset="donutOffset"
             />
           </svg>
           <div class="min-w-0">
-            <div class="font-mono-tabular text-2xl font-bold text-slate-950 sm:text-3xl">
+            <div class="font-mono-tabular text-2xl font-bold text-slate-950">
               {{ store.metrics.dockUtilizationPct }}%
             </div>
-            <div class="mt-0.5 truncate text-xs font-semibold text-slate-700">
+            <div class="truncate text-xs font-semibold text-slate-600">
               {{ store.t.kpis.utilization }}
             </div>
           </div>
         </div>
 
-        <!-- Mini Blue Bar Chart -->
-        <svg viewBox="0 0 46 28" class="hidden h-7 w-12 shrink-0 text-blue-200 sm:block" aria-hidden="true">
-          <rect x="2" y="16" width="5" height="10" rx="1.5" fill="currentColor" />
-          <rect x="10" y="10" width="5" height="16" rx="1.5" fill="#93C5FD" />
-          <rect x="18" y="13" width="5" height="13" rx="1.5" fill="currentColor" />
-          <rect x="26" y="6" width="5" height="20" rx="1.5" fill="#60A5FA" />
-          <rect x="34" y="9" width="5" height="17" rx="1.5" fill="#2563EB" />
+        <svg viewBox="0 0 58 34" class="hidden h-8 w-14 shrink-0 sm:block" aria-hidden="true">
+          <rect x="2" y="22" width="5" height="10" rx="1.5" fill="#DBEAFE" />
+          <rect x="10" y="16" width="5" height="16" rx="1.5" fill="#BFDBFE" />
+          <rect x="18" y="19" width="5" height="13" rx="1.5" fill="#93C5FD" />
+          <rect x="26" y="12" width="5" height="20" rx="1.5" fill="#93C5FD" />
+          <rect x="34" y="15" width="5" height="17" rx="1.5" fill="#60A5FA" />
+          <rect x="42" y="9" width="5" height="23" rx="1.5" fill="#3B82F6" />
+          <rect x="50" y="5" width="5" height="27" rx="1.5" fill="#2563EB" />
         </svg>
       </button>
     </div>
