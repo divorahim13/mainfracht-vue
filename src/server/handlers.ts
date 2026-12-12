@@ -39,6 +39,21 @@ function getStore(): YardStoreState {
   return globalRef.__mainfrachtStore;
 }
 
+/** Export current shipments array for stateless cookie serialization across cold starts. */
+export function exportYardShipments(): Shipment[] {
+  return getStore().shipments.map((s) => ({ ...s }));
+}
+
+/** Rehydrate in-memory yard store from previously persisted shipments array. */
+export function hydrateYardShipments(shipments: Shipment[]): void {
+  if (!Array.isArray(shipments) || shipments.length === 0) return;
+  const baseDocks = INITIAL_DOCKS.map((dock) => ({ ...dock }));
+  globalRef.__mainfrachtStore = {
+    shipments: shipments.map((s) => ({ ...s })),
+    docks: reconcileDocks(baseDocks, shipments),
+  };
+}
+
 function getSnapshot(): {
   docks: DockBay[];
   shipments: Shipment[];
