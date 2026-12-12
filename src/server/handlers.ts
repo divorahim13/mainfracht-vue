@@ -1,5 +1,5 @@
-import { createShipmentSchema, updateShipmentSchema } from "../domain/schemas";
-import type { DockBay, FleetMetrics, Shipment } from "../domain/types";
+import { createShipmentSchema, updateShipmentSchema } from "../domain/schemas.js";
+import type { DockBay, FleetMetrics, Shipment } from "../domain/types.js";
 import {
   computeFleetMetrics,
   filterAndSortShipments,
@@ -7,7 +7,7 @@ import {
   INITIAL_SHIPMENTS,
   reconcileDocks,
   validateDockAssignment,
-} from "../domain/yardLogic";
+} from "../domain/yardLogic.js";
 
 export interface ApiResult<T = unknown> {
   status: number;

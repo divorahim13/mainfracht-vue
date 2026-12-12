@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import type { ApiResult } from "../src/server/handlers";
+import type { ApiResult } from "../src/server/handlers.js";
 
 /** Shared Vercel Node response emitter with consistent JSON & CORS headers. */
 export function sendApiResult(res: VercelResponse, result: ApiResult): void {

@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { handleDeleteShipment, handleUpdateShipment } from "../../src/server/handlers";
-import { handleOptions, sendApiResult } from "../_adapter";
+import { handleDeleteShipment, handleUpdateShipment } from "../../src/server/handlers.js";
+import { handleOptions, sendApiResult } from "../_adapter.js";
 
 export default function handler(req: VercelRequest, res: VercelResponse): void {
   if (handleOptions(req, res)) return;
