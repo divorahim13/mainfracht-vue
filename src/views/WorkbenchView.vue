@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from "vue";
 import ApiQaDrawer from "../components/ApiQaDrawer.vue";
+import DockBayModal from "../components/DockBayModal.vue";
 import DockBoard from "../components/DockBoard.vue";
 import NewShipmentModal from "../components/NewShipmentModal.vue";
 import ShipmentDetailDrawer from "../components/ShipmentDetailDrawer.vue";
@@ -21,6 +22,7 @@ onMounted(() => {
     <DockBoard />
     <ShipmentTable />
 
+    <DockBayModal />
     <ShipmentDetailDrawer />
     <NewShipmentModal />
     <ApiQaDrawer />

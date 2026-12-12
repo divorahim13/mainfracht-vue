@@ -10,6 +10,7 @@ import {
   handleListDocks,
   handleListShipments,
   handleOpenApi,
+  handleToggleDockMaintenance,
   handleUpdateShipment,
   resetYardStore,
   type ApiResult,
@@ -65,6 +66,14 @@ async function dispatchApiMiddleware(
     }
     if (path === "/api/docks" && method === "GET") {
       writeJson(res, handleListDocks());
+      return;
+    }
+    const dockMatch = path.match(/^\/api\/docks\/([^/]+)$/);
+    if (dockMatch && method === "PATCH") {
+      const dockId = decodeURIComponent(dockMatch[1]);
+      const body = (await readJsonBody(req)) as { maintenance?: unknown };
+      const maintFlag = typeof body?.maintenance === "boolean" ? body.maintenance : undefined;
+      writeJson(res, handleToggleDockMaintenance(dockId, maintFlag));
       return;
     }
     if (path === "/api/reset" && method === "POST") {

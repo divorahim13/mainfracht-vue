@@ -58,6 +58,7 @@ export const useLogisticsStore = defineStore("logistics", () => {
   const exceptionFirst = ref(true);
 
   const selectedShipmentId = ref<string | null>(null);
+  const selectedDockId = ref<string | null>(null);
   const isCreateModalOpen = ref(false);
   const isApiDrawerOpen = ref(false);
 
@@ -86,6 +87,19 @@ export const useLogisticsStore = defineStore("logistics", () => {
 
   const selectedShipment = computed(
     () => shipments.value.find((s) => s.id === selectedShipmentId.value) ?? null,
+  );
+
+  const selectedDock = computed(
+    () => docks.value.find((d) => d.id === selectedDockId.value) ?? null,
+  );
+
+  const waitingShipments = computed(() =>
+    filterAndSortShipments(shipments.value, {
+      statusFilter: "alle",
+      priorityFilter: "alle",
+      searchQuery: "",
+      exceptionFirst: true,
+    }).filter((s) => !s.dockId && s.status !== "abgefertigt"),
   );
 
   function recordAudit(
@@ -285,6 +299,54 @@ export const useLogisticsStore = defineStore("logistics", () => {
     activeJourneyStep.value = 0;
   }
 
+  function clearFilters(): void {
+    statusFilter.value = "alle";
+    priorityFilter.value = "alle";
+    zoneFilter.value = "alle";
+    searchQuery.value = "";
+  }
+
+  function openDockAction(dock: DockBay): void {
+    apiError.value = null;
+    if (dock.state === "belegt" && dock.currentShipmentId) {
+      selectedShipmentId.value = dock.currentShipmentId;
+      return;
+    }
+    selectedDockId.value = dock.id;
+  }
+
+  async function assignShipmentToDock(shipmentId: string, dockId: string): Promise<boolean> {
+    const ok = await updateShipment(shipmentId, {
+      dockId,
+      status: "an_rampe",
+      delayMinutes: 0,
+    });
+    if (ok) {
+      selectedDockId.value = null;
+      activeJourneyStep.value = 2;
+    }
+    return ok;
+  }
+
+  async function toggleDockMaintenance(dockId: string, maintenance?: boolean): Promise<boolean> {
+    apiError.value = null;
+    const { ok, data } = await requestApi<ApiResponsePayload>(
+      "PATCH",
+      `/api/docks/${encodeURIComponent(dockId)}`,
+      maintenance !== undefined ? { maintenance } : {},
+      `Toggled maintenance for ${dockId}`,
+    );
+    if (!ok) {
+      apiError.value = data.reason
+        ? `${t.value.drawer.conflictPrefix} ${t.value.reasons[data.reason] ?? data.reason}`
+        : (data.error ?? "Dock update failed");
+      return false;
+    }
+    applySnapshot(data);
+    selectedDockId.value = null;
+    return true;
+  }
+
   function selectSidebarSection(section: SidebarSection): void {
     activeSection.value = section;
     isMobileSidebarOpen.value = false;
@@ -339,6 +401,9 @@ export const useLogisticsStore = defineStore("logistics", () => {
     exceptionFirst,
     selectedShipmentId,
     selectedShipment,
+    selectedDockId,
+    selectedDock,
+    waitingShipments,
     isCreateModalOpen,
     isApiDrawerOpen,
     isLoading,
@@ -358,6 +423,10 @@ export const useLogisticsStore = defineStore("logistics", () => {
     fetchOpenApiSpec,
     setErgonomyMode,
     filterByStatus,
+    clearFilters,
+    openDockAction,
+    assignShipmentToDock,
+    toggleDockMaintenance,
     selectSidebarSection,
   };
 });

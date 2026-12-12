@@ -4,15 +4,25 @@ import {
   ArrowRight,
   ListChecks,
   Plus,
+  RotateCcw,
   Search,
   Snowflake,
   Truck,
   Zap,
 } from "lucide-vue-next";
+import { computed } from "vue";
 import type { CargoPriority, Shipment, ShipmentStatus } from "../domain/types";
 import { useLogisticsStore } from "../stores/logisticsStore";
 
 const store = useLogisticsStore();
+
+const hasActiveFilters = computed(
+  () =>
+    store.statusFilter !== "alle" ||
+    store.priorityFilter !== "alle" ||
+    store.zoneFilter !== "alle" ||
+    store.searchQuery.trim().length > 0,
+);
 
 const statusOptions: Array<ShipmentStatus | "alle"> = [
   "alle",
@@ -53,12 +63,12 @@ function canQuickAssign(shipment: Shipment): boolean {
 <template>
   <section
     id="shipment-table-section"
-    class="rounded-2xl border bg-white p-3.5 shadow-xs sm:px-4 sm:py-3.5"
-    :class="store.ergonomyMode === 'terminal' ? 'border-2 border-slate-900' : 'border-slate-200/90'"
+    class="min-h-[340px] rounded-2xl border bg-white p-3.5 shadow-xs sm:px-4 sm:py-3.5"
+    :class="store.ergonomyMode === 'terminal' ? 'border-slate-900 ring-1 ring-slate-900' : 'border-slate-200/90'"
   >
     <!-- Header Toolbar -->
     <div class="mb-3 flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <ListChecks class="h-4 w-4 text-slate-600" />
         <h2 class="font-display text-sm font-bold text-slate-950">
           {{ store.t.table.title }}
@@ -66,6 +76,18 @@ function canQuickAssign(shipment: Shipment): boolean {
         <span class="rounded-full bg-slate-100 px-2 py-0.5 font-mono-tabular text-[11px] font-semibold text-slate-700">
           {{ store.filteredShipments.length }}
         </span>
+
+        <!-- Clear Active Filter Indicator (prevents KPI filtering confusion) -->
+        <button
+          v-if="hasActiveFilters"
+          type="button"
+          data-testid="clear-filters-btn"
+          class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#2563EB] ring-1 ring-blue-200 transition-colors hover:bg-blue-100"
+          @click="store.clearFilters()"
+        >
+          <RotateCcw class="h-3 w-3" />
+          <span>{{ store.t.table.clearFilter }}</span>
+        </button>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -85,7 +107,7 @@ function canQuickAssign(shipment: Shipment): boolean {
           v-model="store.statusFilter"
           aria-label="Filter by status"
           :class="store.ergonomyMode === 'terminal' ? 'min-h-12 text-base' : 'py-1.5 text-xs'"
-          class="rounded-lg border border-slate-300 bg-white px-2.5 font-medium text-slate-800 focus:border-[#2563EB] focus:outline-none"
+          class="cursor-pointer rounded-lg border border-slate-300 bg-white px-2.5 font-medium text-slate-800 focus:border-[#2563EB] focus:outline-none"
         >
           <option v-for="st in statusOptions" :key="st" :value="st">
             {{ st === "alle" ? store.t.table.allStatuses : store.t.statuses[st] }}
@@ -96,7 +118,7 @@ function canQuickAssign(shipment: Shipment): boolean {
           v-model="store.priorityFilter"
           aria-label="Filter by priority"
           :class="store.ergonomyMode === 'terminal' ? 'min-h-12 text-base' : 'py-1.5 text-xs'"
-          class="rounded-lg border border-slate-300 bg-white px-2.5 font-medium text-slate-800 focus:border-[#2563EB] focus:outline-none"
+          class="cursor-pointer rounded-lg border border-slate-300 bg-white px-2.5 font-medium text-slate-800 focus:border-[#2563EB] focus:outline-none"
         >
           <option v-for="pr in priorityOptions" :key="pr" :value="pr">
             {{ pr === "alle" ? store.t.table.allPriorities : store.t.priorities[pr] }}
@@ -111,7 +133,7 @@ function canQuickAssign(shipment: Shipment): boolean {
               : 'border-slate-300 bg-white text-slate-700',
             store.ergonomyMode === 'terminal' ? 'min-h-12 text-sm' : 'py-1.5 text-xs',
           ]"
-          class="inline-flex items-center gap-1.5 rounded-lg border px-2.5 font-semibold transition-colors"
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 font-semibold transition-colors"
           @click="store.exceptionFirst = !store.exceptionFirst"
         >
           <Zap class="h-3.5 w-3.5" />
@@ -122,7 +144,7 @@ function canQuickAssign(shipment: Shipment): boolean {
           type="button"
           data-testid="new-shipment-btn"
           :class="store.ergonomyMode === 'terminal' ? 'min-h-12 px-4 text-sm' : 'px-3 py-1.5 text-xs'"
-          class="inline-flex items-center gap-1 rounded-lg bg-[#0B1528] font-semibold text-white transition-colors hover:bg-slate-800"
+          class="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#0B1528] font-semibold text-white transition-colors hover:bg-slate-800"
           @click="store.isCreateModalOpen = true"
         >
           <Plus class="h-3.5 w-3.5" />
@@ -144,13 +166,13 @@ function canQuickAssign(shipment: Shipment): boolean {
     <!-- Empty State -->
     <div
       v-if="store.filteredShipments.length === 0"
-      class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500"
+      class="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500"
     >
       {{ store.t.table.noMatch }}
     </div>
 
     <template v-else>
-      <!-- Desktop Table -->
+      <!-- Desktop Table (Entire row clickable to inspect/edit) -->
       <div
         v-if="store.ergonomyMode === 'dispatcher'"
         class="hidden overflow-x-auto rounded-xl border border-slate-200/90 xl:block"
@@ -172,8 +194,9 @@ function canQuickAssign(shipment: Shipment): boolean {
               v-for="item in store.filteredShipments"
               :key="item.id"
               :data-testid="`shipment-row-${item.id}`"
-              :class="item.status === 'verspaetet' ? 'bg-red-50/45' : ''"
-              class="transition-colors hover:bg-slate-50/90"
+              :class="item.status === 'verspaetet' ? 'bg-red-50/45 hover:bg-red-50/75' : 'hover:bg-slate-50/90'"
+              class="cursor-pointer transition-colors"
+              @click="store.selectedShipmentId = item.id"
             >
               <td class="px-2.5 py-2 align-middle">
                 <div class="flex items-center gap-1 whitespace-nowrap">
@@ -242,8 +265,8 @@ function canQuickAssign(shipment: Shipment): boolean {
                     v-if="canQuickAssign(item)"
                     type="button"
                     :data-testid="`auto-assign-${item.id}`"
-                    class="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-[#2563EB] px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-blue-700"
-                    @click="store.autoAssignDock(item)"
+                    class="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg bg-[#2563EB] px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-blue-700"
+                    @click.stop="store.autoAssignDock(item)"
                   >
                     <Truck class="h-3 w-3" />
                     <span>{{ store.t.table.autoAssign }}</span>
@@ -251,8 +274,8 @@ function canQuickAssign(shipment: Shipment): boolean {
                   <button
                     type="button"
                     :data-testid="`inspect-${item.id}`"
-                    class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-100"
-                    @click="store.selectedShipmentId = item.id"
+                    class="cursor-pointer rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+                    @click.stop="store.selectedShipmentId = item.id"
                   >
                     {{ store.t.table.inspect }}
                   </button>
@@ -274,7 +297,7 @@ function canQuickAssign(shipment: Shipment): boolean {
           :data-testid="`shipment-card-${item.id}`"
           :class="[
             item.status === 'verspaetet' ? 'border-red-300 bg-red-50/40' : 'border-slate-200 bg-white',
-            store.ergonomyMode === 'terminal' ? 'border-2 border-slate-900' : '',
+            store.ergonomyMode === 'terminal' ? 'border-slate-900 ring-1 ring-slate-900' : '',
           ]"
           class="flex flex-col justify-between rounded-xl border p-4 shadow-xs"
         >
@@ -319,7 +342,7 @@ function canQuickAssign(shipment: Shipment): boolean {
               v-if="canQuickAssign(item)"
               type="button"
               :data-testid="`card-auto-assign-${item.id}`"
-              class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 text-sm font-bold text-white transition-colors hover:bg-blue-700"
+              class="inline-flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 text-sm font-bold text-white transition-colors hover:bg-blue-700"
               @click="store.autoAssignDock(item)"
             >
               <Truck class="h-4 w-4" />
@@ -328,7 +351,7 @@ function canQuickAssign(shipment: Shipment): boolean {
             <button
               type="button"
               :data-testid="`card-inspect-${item.id}`"
-              class="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 transition-colors hover:bg-slate-100"
+              class="inline-flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 transition-colors hover:bg-slate-100"
               @click="store.selectedShipmentId = item.id"
             >
               {{ store.t.table.inspect }}

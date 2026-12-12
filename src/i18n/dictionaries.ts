@@ -61,6 +61,15 @@ export interface TranslationPack {
     releaseBtn: string;
     emptySlot: string;
     assignHint: string;
+    clickAssign: string;
+    clickEdit: string;
+    clickMaint: string;
+    modalAssignTitle: string;
+    modalMaintTitle: string;
+    noWaitingTrucks: string;
+    enableMaintBtn: string;
+    disableMaintBtn: string;
+    overweight: string;
   };
   table: {
     title: string;
@@ -68,6 +77,8 @@ export interface TranslationPack {
     exceptionFirst: string;
     allStatuses: string;
     allPriorities: string;
+    clearFilter: string;
+    activeFilterLabel: string;
     columns: {
       reference: string;
       carrierPlate: string;
@@ -213,6 +224,15 @@ export const DICTIONARIES: Record<Lang, TranslationPack> = {
       releaseBtn: "Tor räumen",
       emptySlot: "Freie Rampe — bereit für Abruf",
       assignHint: "Wählen Sie eine Sendung mit 'Auto-Tor' oder im Detail-Drawer",
+      clickAssign: "Klicken → LKW zuweisen",
+      clickEdit: "Klicken → Details & Bearbeiten",
+      clickMaint: "Klicken → Tor freigeben",
+      modalAssignTitle: "LKW direkt an Tor zuweisen",
+      modalMaintTitle: "Wartungsstatus steuern",
+      noWaitingTrucks: "Derzeit warten keine offenen Touren im Hof.",
+      enableMaintBtn: "Tor in Wartung setzen",
+      disableMaintBtn: "Wartung beenden & Tor freigeben",
+      overweight: "Zu schwer",
     },
     table: {
       title: "Sendungs- & Fahrzeugliste",
@@ -220,6 +240,8 @@ export const DICTIONARIES: Record<Lang, TranslationPack> = {
       exceptionFirst: "Störungen zuerst",
       allStatuses: "Alle Status",
       allPriorities: "Alle Prioritäten",
+      clearFilter: "Filter zurücksetzen",
+      activeFilterLabel: "Aktiver Filter:",
       columns: {
         reference: "Referenz & Tour",
         carrierPlate: "Spedition / KFZ",
@@ -382,6 +404,15 @@ export const DICTIONARIES: Record<Lang, TranslationPack> = {
       releaseBtn: "Release Bay",
       emptySlot: "Available bay — ready for dispatch",
       assignHint: "Use 'Auto-Bay' on a shipment row or open the detail drawer",
+      clickAssign: "Click → Assign truck",
+      clickEdit: "Click → Edit dispatch",
+      clickMaint: "Click → End maintenance",
+      modalAssignTitle: "Assign Waiting Truck to Bay",
+      modalMaintTitle: "Bay Maintenance Control",
+      noWaitingTrucks: "No unassigned trucks currently waiting in yard.",
+      enableMaintBtn: "Set Bay to Maintenance",
+      disableMaintBtn: "End Maintenance & Open Bay",
+      overweight: "Over limit",
     },
     table: {
       title: "Inbound Shipments & Fleet Queue",
@@ -389,6 +420,8 @@ export const DICTIONARIES: Record<Lang, TranslationPack> = {
       exceptionFirst: "Exceptions first",
       allStatuses: "All statuses",
       allPriorities: "All priorities",
+      clearFilter: "Reset filter",
+      activeFilterLabel: "Active filter:",
       columns: {
         reference: "Reference & Tour",
         carrierPlate: "Carrier / Plate",
@@ -551,6 +584,15 @@ export const DICTIONARIES: Record<Lang, TranslationPack> = {
       releaseBtn: "Kosongkan",
       emptySlot: "Pintu kosong — siap menerima truk",
       assignHint: "Klik 'Auto-Pintu' pada tabel atau atur dari panel detail",
+      clickAssign: "Klik → Tugaskan truk",
+      clickEdit: "Klik → Detail & Edit",
+      clickMaint: "Klik → Aktifkan pintu",
+      modalAssignTitle: "Tugaskan Truk ke Pintu Ini",
+      modalMaintTitle: "Kontrol Perawatan Pintu",
+      noWaitingTrucks: "Tidak ada truk menunggu yang belum mendapat pintu.",
+      enableMaintBtn: "Tandai Pintu Dalam Perawatan",
+      disableMaintBtn: "Selesaikan Perawatan & Buka Pintu",
+      overweight: "Melebihi batas",
     },
     table: {
       title: "Antrean Pengiriman & Armada",
@@ -558,6 +600,8 @@ export const DICTIONARIES: Record<Lang, TranslationPack> = {
       exceptionFirst: "Prioritas terlambat",
       allStatuses: "Semua status",
       allPriorities: "Semua prioritas",
+      clearFilter: "Reset filter",
+      activeFilterLabel: "Filter aktif:",
       columns: {
         reference: "Referensi & Tur",
         carrierPlate: "Ekspedisi / Pelat",

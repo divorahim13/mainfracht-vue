@@ -9,31 +9,50 @@ test.beforeEach(async ({ page, request }) => {
   await expect(page.getByTestId("dock-card-R1")).toBeVisible();
 });
 
-test("end-to-end Yard & Dispatch workflows: KPI filter, search, Auto-Tor, release dock, detail drawer, create & delete, API, terminal & i18n", async ({
+test("full Yard & Dock interactions: clickable Tor R1-R8 quick-assign & maintenance, KPI clear filter, Auto-Tor, CRUD, API & i18n", async ({
   page,
 }) => {
-  // 1. KPI click-filter (Delayed -> All)
+  // 1. KPI click-filter + Reset Filter chip + KPI Utilization reset
   await page.getByTestId("kpi-delayed").click();
   await expect(page.getByTestId("shipment-row-shp-103")).toBeVisible();
   await expect(page.getByTestId("shipment-row-shp-106")).toBeHidden();
-  await page.getByTestId("kpi-delayed").click();
+  await expect(page.getByTestId("clear-filters-btn")).toBeVisible();
+  await page.getByTestId("clear-filters-btn").click();
   await expect(page.getByTestId("shipment-row-shp-106")).toBeVisible();
 
-  // 2. Search input filter
-  await page.getByTestId("shipment-search").fill("Dachser");
-  await expect(page.getByTestId("shipment-row-shp-102")).toBeVisible();
-  await expect(page.getByTestId("shipment-row-shp-103")).toBeHidden();
-  await page.getByTestId("shipment-search").fill("");
+  await page.getByTestId("kpi-inyard").click();
+  await expect(page.getByTestId("shipment-row-shp-106")).toBeVisible();
+  await page.getByTestId("kpi-utilization").click();
+  await expect(page.getByTestId("clear-filters-btn")).toBeHidden();
 
-  // 3. Auto-assign cold-chain tour shp-107 (MF-2027-8847) to free Kühl-Sektor bay R8
+  // 2. Click FREE bay Tor R2 directly -> Quick Assign Modal -> assign shp-105
+  await page.getByTestId("dock-card-R2").click();
+  await expect(page.getByTestId("dock-bay-modal")).toBeVisible();
+  await page.getByTestId("modal-assign-shp-105").click();
+  await expect(page.getByTestId("dock-bay-modal")).toBeHidden();
+  await expect(page.getByTestId("dock-card-R2")).toContainText("MF-2027-8845");
+
+  // 3. Click OCCUPIED bay Tor R1 directly -> Detail Drawer opens
+  await page.getByTestId("dock-card-R1").click();
+  await expect(page.getByTestId("shipment-detail-drawer")).toBeVisible();
+  await expect(page.getByTestId("shipment-detail-drawer")).toContainText("MF-2027-8841");
+  await page.getByTestId("close-detail-drawer").click();
+
+  // 4. Click MAINTENANCE bay Tor R6 directly -> Toggle Maintenance off -> Free
+  await page.getByTestId("dock-card-R6").click();
+  await expect(page.getByTestId("dock-bay-modal")).toBeVisible();
+  await page.getByTestId("toggle-maint-btn").click();
+  await expect(page.getByTestId("dock-card-R6")).toContainText("Frei");
+
+  // 5. Auto-assign cold-chain tour shp-107 (MF-2027-8847) -> Kühl-Sektor R8
   await page.getByTestId("auto-assign-shp-107").click();
   await expect(page.getByTestId("dock-card-R8")).toContainText("MF-2027-8847");
 
-  // 4. Release Dock R1 via inline Tor räumen button
+  // 6. Release Dock R1 via inline Tor räumen button
   await page.getByTestId("release-dock-R1").click();
   await expect(page.getByTestId("dock-card-R1")).toContainText("Frei");
 
-  // 5. Create a new shipment via modal -> POST /api/shipments
+  // 7. Create a new shipment via modal -> POST /api/shipments
   await page.getByTestId("new-shipment-btn").click();
   await expect(page.getByTestId("create-shipment-modal")).toBeVisible();
   await page.getByTestId("input-reference").fill("MF-2027-888");
@@ -41,24 +60,9 @@ test("end-to-end Yard & Dispatch workflows: KPI filter, search, Auto-Tor, releas
   await expect(page.getByTestId("create-shipment-modal")).toBeHidden();
   await expect(page.locator("body")).toContainText("MF-2027-888");
 
-  // 6. Edit & Complete via Detail Drawer (shp-108)
-  await page.getByTestId("inspect-shp-108").click();
-  await expect(page.getByTestId("shipment-detail-drawer")).toBeVisible();
-  await page.getByTestId("drawer-dock-select").selectOption("R1");
-  await page.getByTestId("drawer-save-btn").click();
-  await expect(page.getByTestId("dock-card-R1")).toContainText("MF-2027-8848");
-
-  // 7. Dock Zone filter (Kühl-Sektor -> R7/R8 only -> Alle)
-  await page.getByTestId("dock-zone-filter").selectOption("Kühl-Sektor");
-  await expect(page.getByTestId("dock-card-R8")).toBeVisible();
-  await expect(page.getByTestId("dock-card-R1")).toBeHidden();
-  await page.getByTestId("dock-zone-filter").selectOption("alle");
-
-  // 8. Sidebar & Ergonomy mode toggle to Rampen-Terminal Touch (wait for CSS transition)
+  // 8. Sidebar & Ergonomy mode toggle to Rampen-Terminal Touch
   await page.getByTestId("sidebar-terminal").click();
   await expect(page.getByTestId("shipment-card-shp-101")).toBeVisible();
-  await page.waitForTimeout(250);
-  await page.screenshot({ path: `${ARTIFACT_DIR}/mf_vue_v3_terminal_1280.png` });
   await page.getByTestId("mode-dispatcher").click();
 
   // 9. REST API & QA inspector drawer (Health + OpenAPI 3.1)
@@ -101,12 +105,12 @@ test("zero horizontal overflow across 1920, 1440, 1280, 768, and 390 viewports +
     expect(hasHorizontalOverflow, `Horizontal overflow detected at ${vp.width}px`).toBe(false);
     if (vp.width >= 1280) {
       await page.screenshot({
-        path: `${ARTIFACT_DIR}/mf_vue_v3_above_fold_${vp.width}.png`,
+        path: `${ARTIFACT_DIR}/mf_vue_v4_above_fold_${vp.width}.png`,
         fullPage: false,
       });
     } else {
       await page.screenshot({
-        path: `${ARTIFACT_DIR}/mf_vue_v3_${vp.name}_${vp.width}.png`,
+        path: `${ARTIFACT_DIR}/mf_vue_v4_${vp.name}_${vp.width}.png`,
         fullPage: true,
       });
     }

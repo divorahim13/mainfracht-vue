@@ -3,15 +3,16 @@ import { URL } from "node:url";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import type { Shipment } from "../src/domain/types.js";
 import {
-  exportYardShipments,
+  exportYardState,
   handleCreateShipment,
   handleDeleteShipment,
   handleHealth,
   handleListDocks,
   handleListShipments,
   handleOpenApi,
+  handleToggleDockMaintenance,
   handleUpdateShipment,
-  hydrateYardShipments,
+  hydrateYardState,
   resetYardStore,
   type ApiResult,
 } from "../src/server/handlers.js";
@@ -37,10 +38,8 @@ function tryHydrateFromCookie(req: VercelRequest): void {
   if (!raw) return;
   try {
     const inflated = inflateRawSync(Buffer.from(raw, "base64url")).toString("utf-8");
-    const parsed = JSON.parse(inflated) as Shipment[];
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      hydrateYardShipments(parsed);
-    }
+    const parsed = JSON.parse(inflated) as Shipment[] | { s?: Shipment[]; m?: string[] };
+    hydrateYardState(parsed);
   } catch {
     // Ignore malformed cookies and keep seeded dataset.
   }
@@ -49,7 +48,7 @@ function tryHydrateFromCookie(req: VercelRequest): void {
 function serializeStateCookie(): string | null {
   try {
     const compressed = deflateRawSync(
-      JSON.stringify(exportYardShipments()),
+      JSON.stringify(exportYardState()),
     ).toString("base64url");
     if (compressed.length > 3600) return null;
     return `${STATE_COOKIE}=${encodeURIComponent(compressed)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400`;
@@ -113,6 +112,18 @@ export default function handler(req: VercelRequest, res: VercelResponse): void {
 
   if (path === "/api/docks" && method === "GET") {
     emitResult(res, handleListDocks(), false);
+    return;
+  }
+
+  const dockMatch = path.match(/^\/api\/docks\/([^/]+)$/);
+  if (dockMatch && method === "PATCH") {
+    const dockId = decodeURIComponent(dockMatch[1]);
+    const maintFlag =
+      req.body && typeof (req.body as { maintenance?: unknown }).maintenance === "boolean"
+        ? (req.body as { maintenance: boolean }).maintenance
+        : undefined;
+    const result = handleToggleDockMaintenance(dockId, maintFlag);
+    emitResult(res, result, result.status < 400);
     return;
   }
 

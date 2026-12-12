@@ -11,6 +11,7 @@ import {
 import {
   handleCreateShipment,
   handleHealth,
+  handleToggleDockMaintenance,
   handleUpdateShipment,
   resetYardStore,
 } from "../../server/handlers";
@@ -108,5 +109,15 @@ describe("REST API shared handlers", () => {
     });
     expect(assigned.status).toBe(200);
     expect((assigned.body as { shipment: { dockId: string | null } }).shipment.dockId).toBe("R2");
+  });
+
+  it("toggles maintenance on unoccupied bays and blocks maintenance on occupied bays", () => {
+    const openedR6 = handleToggleDockMaintenance("R6", false);
+    expect(openedR6.status).toBe(200);
+    const r6 = (openedR6.body as { dock: { state: string } }).dock;
+    expect(r6.state).toBe("frei");
+
+    const blockedR1 = handleToggleDockMaintenance("R1", true);
+    expect(blockedR1.status).toBe(409);
   });
 });

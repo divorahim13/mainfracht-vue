@@ -134,29 +134,34 @@ async function handleSelect(id: SidebarSection): Promise<void> {
         </div>
       </div>
 
-      <!-- Open Minimalist Frankfurt Rhein-Main Skyline (Commerzbank, Messeturm, Europaturm) -->
-      <div class="relative px-3 pb-3">
-        <svg
-          viewBox="0 0 210 78"
-          class="w-full text-slate-600/55"
-          fill="currentColor"
-          aria-hidden="true"
-        >
-          <rect x="4" y="54" width="14" height="24" rx="1" />
-          <rect x="20" y="42" width="12" height="36" rx="1" />
-          <path d="M35 78 L39 22 L43 10 L47 22 L51 78 Z" />
-          <rect x="55" y="46" width="15" height="32" rx="1" />
-          <path d="M74 78 L74 16 L80 6 L82 0 L84 6 L90 16 L90 78 Z" />
-          <rect x="94" y="34" width="13" height="44" rx="1" />
-          <rect x="110" y="44" width="11" height="34" rx="1" />
-          <!-- Europaturm Fernsehturm -->
-          <rect x="129" y="10" width="2" height="68" />
-          <ellipse cx="130" cy="24" rx="7" ry="2.8" />
-          <rect x="142" y="38" width="14" height="40" rx="1" />
-          <rect x="159" y="48" width="12" height="30" rx="1" />
-          <rect x="174" y="56" width="13" height="22" rx="1" />
-          <rect x="190" y="62" width="14" height="16" rx="1" />
-        </svg>
+      <!-- Nano Banana Pro Frankfurt Rhein-Main Skyline Artwork blended seamlessly into sidebar -->
+      <div class="relative overflow-hidden px-3 pb-3">
+        <div class="relative h-20 w-full overflow-hidden rounded-lg">
+          <img
+            src="/images/frankfurt-skyline.jpg"
+            alt="Frankfurt Rhein-Main Skyline"
+            class="h-full w-full object-cover object-center opacity-85"
+          />
+          <div
+            class="pointer-events-none absolute inset-0"
+            style="
+              background: linear-gradient(
+                to bottom,
+                #08101e 0%,
+                rgba(8, 16, 30, 0.15) 30%,
+                rgba(8, 16, 30, 0.1) 70%,
+                #08101e 100%
+              ),
+              linear-gradient(
+                to right,
+                #08101e 0%,
+                rgba(8, 16, 30, 0) 14%,
+                rgba(8, 16, 30, 0) 86%,
+                #08101e 100%
+              );
+            "
+          />
+        </div>
         <p class="mt-1 text-[11px] leading-tight font-medium text-slate-400">
           {{ store.t.sidebar.regionLabel }}
         </p>

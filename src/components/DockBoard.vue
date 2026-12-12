@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DoorOpen, LogOut, Snowflake, Warehouse, Wrench } from "lucide-vue-next";
+import { DoorOpen, LogOut, MousePointerClick, Snowflake, Warehouse, Wrench } from "lucide-vue-next";
 import { computed } from "vue";
 import type { DockBay, Shipment } from "../domain/types";
 import { useLogisticsStore } from "../stores/logisticsStore";
@@ -29,7 +29,7 @@ function stateBadgeClass(state: DockBay["state"]): string {
   <section
     id="dock-board-section"
     class="rounded-2xl border bg-white p-3.5 shadow-xs sm:px-4 sm:py-3.5"
-    :class="store.ergonomyMode === 'terminal' ? 'border-2 border-slate-900' : 'border-slate-200/90'"
+    :class="store.ergonomyMode === 'terminal' ? 'border-slate-900 ring-1 ring-slate-900' : 'border-slate-200/90'"
   >
     <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
@@ -49,7 +49,7 @@ function stateBadgeClass(state: DockBay["state"]): string {
           v-model="store.zoneFilter"
           data-testid="dock-zone-filter"
           aria-label="Filter docks by zone"
-          class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-800 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+          class="cursor-pointer rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-800 focus:border-[#2563EB] focus:bg-white focus:outline-none"
         >
           <option value="alle">{{ store.t.dockBoard.allZones }}</option>
           <option value="Nord">Nord</option>
@@ -63,20 +63,26 @@ function stateBadgeClass(state: DockBay["state"]): string {
       <div
         v-for="dock in store.filteredDocks"
         :key="dock.id"
+        role="button"
+        tabindex="0"
         :data-testid="`dock-card-${dock.id}`"
-        class="flex flex-col justify-between rounded-xl border p-2.5 transition-all"
+        :aria-label="`${dock.code} (${store.t.dockStates[dock.state]})`"
+        class="group flex cursor-pointer flex-col justify-between rounded-xl border p-2.5 text-left transition-all hover:-translate-y-0.5 hover:border-[#2563EB] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
         :class="[
           dock.state === 'frei'
-            ? 'border-emerald-200/80 bg-emerald-50/15'
+            ? 'border-emerald-200/90 bg-emerald-50/20 hover:bg-emerald-50/45'
             : dock.state === 'belegt'
-              ? 'border-slate-200 bg-slate-50/60'
-              : 'border-amber-200 bg-amber-50/35',
-          store.ergonomyMode === 'terminal' ? 'border-2 p-3' : '',
+              ? 'border-slate-200 bg-slate-50/70 hover:bg-blue-50/35'
+              : 'border-amber-200 bg-amber-50/40 hover:bg-amber-50/70',
+          store.ergonomyMode === 'terminal' ? 'p-3' : '',
         ]"
+        @click="store.openDockAction(dock)"
+        @keydown.enter.prevent="store.openDockAction(dock)"
+        @keydown.space.prevent="store.openDockAction(dock)"
       >
         <div class="flex items-center justify-between gap-2">
           <div class="flex min-w-0 items-center gap-2">
-            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#0B1528] font-mono-tabular text-[10px] font-bold text-white">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#0B1528] font-mono-tabular text-[10px] font-bold text-white transition-colors group-hover:bg-[#2563EB]">
               {{ dock.id }}
             </span>
             <div class="min-w-0 leading-tight">
@@ -98,15 +104,11 @@ function stateBadgeClass(state: DockBay["state"]): string {
 
         <div class="mt-2">
           <template v-if="assignedShipment(dock)">
-            <div class="rounded-lg border border-slate-200/90 bg-white px-2.5 py-1.5">
+            <div class="rounded-lg border border-slate-200/90 bg-white px-2.5 py-1.5 transition-colors group-hover:border-blue-200">
               <div class="flex items-center justify-between gap-1.5">
-                <button
-                  type="button"
-                  class="truncate font-mono-tabular text-[11px] font-bold text-[#2563EB] hover:underline"
-                  @click="store.selectedShipmentId = assignedShipment(dock)!.id"
-                >
+                <span class="truncate font-mono-tabular text-[11px] font-bold text-[#2563EB] group-hover:underline">
                   {{ assignedShipment(dock)!.reference }}
-                </button>
+                </span>
                 <span class="shrink-0 font-mono-tabular text-[10px] font-medium text-slate-500">
                   {{ assignedShipment(dock)!.licensePlate }}
                 </span>
@@ -123,8 +125,8 @@ function stateBadgeClass(state: DockBay["state"]): string {
                       ? 'min-h-8 px-2 text-[11px]'
                       : 'px-1.5 py-0.5 text-[10px]'
                   "
-                  class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-slate-200 bg-slate-50 font-semibold text-slate-700 transition-colors hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-700"
-                  @click="store.releaseDock(dock)"
+                  class="inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded border border-slate-200 bg-slate-50 font-semibold text-slate-700 transition-colors hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-700"
+                  @click.stop="store.releaseDock(dock)"
                 >
                   <LogOut class="h-2.5 w-2.5 shrink-0" />
                   <span>{{ store.t.dockBoard.releaseBtn }}</span>
@@ -134,16 +136,24 @@ function stateBadgeClass(state: DockBay["state"]): string {
           </template>
 
           <template v-else-if="dock.state === 'wartung'">
-            <div class="flex items-center gap-1.5 rounded-lg border border-amber-200/80 bg-white/80 px-2.5 py-2 text-[11px] text-amber-800">
-              <Wrench class="h-3.5 w-3.5 shrink-0" />
-              <span class="truncate">{{ store.t.dockStates.wartung }}</span>
+            <div class="flex items-center justify-between gap-1.5 rounded-lg border border-amber-200/90 bg-white/85 px-2.5 py-2 text-[11px] text-amber-800 transition-colors group-hover:border-amber-400">
+              <span class="flex items-center gap-1.5 truncate">
+                <Wrench class="h-3.5 w-3.5 shrink-0" />
+                <span class="truncate font-medium">{{ store.t.dockStates.wartung }}</span>
+              </span>
+              <span class="shrink-0 text-[10px] font-semibold text-amber-700 opacity-80 group-hover:opacity-100">
+                {{ store.t.dockBoard.clickMaint }}
+              </span>
             </div>
           </template>
 
           <template v-else>
-            <div class="flex items-center gap-1.5 rounded-lg border border-dashed border-emerald-300 bg-white/85 px-2.5 py-2 text-[11px] text-emerald-800">
-              <DoorOpen class="h-3.5 w-3.5 shrink-0" />
-              <span class="truncate">{{ store.t.dockBoard.emptySlot }}</span>
+            <div class="flex items-center justify-between gap-1.5 rounded-lg border border-dashed border-emerald-300 bg-white/90 px-2.5 py-2 text-[11px] text-emerald-800 transition-colors group-hover:border-solid group-hover:border-[#2563EB] group-hover:text-[#2563EB]">
+              <span class="flex items-center gap-1.5 truncate">
+                <DoorOpen class="h-3.5 w-3.5 shrink-0" />
+                <span class="truncate font-medium">{{ store.t.dockBoard.emptySlot }}</span>
+              </span>
+              <MousePointerClick class="h-3.5 w-3.5 shrink-0 opacity-70 transition-opacity group-hover:opacity-100" />
             </div>
           </template>
         </div>

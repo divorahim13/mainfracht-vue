@@ -17,6 +17,7 @@ export interface ApiResult<T = unknown> {
 interface YardStoreState {
   docks: DockBay[];
   shipments: Shipment[];
+  maintenanceDockIds: string[];
 }
 
 const globalRef = globalThis as unknown as {
@@ -25,9 +26,11 @@ const globalRef = globalThis as unknown as {
 
 function createSeedState(): YardStoreState {
   const shipments = INITIAL_SHIPMENTS.map((item) => ({ ...item }));
+  const maintenanceDockIds = INITIAL_DOCKS.filter((d) => d.state === "wartung").map((d) => d.id);
   const baseDocks = INITIAL_DOCKS.map((dock) => ({ ...dock }));
   return {
     shipments,
+    maintenanceDockIds,
     docks: reconcileDocks(baseDocks, shipments),
   };
 }
@@ -39,17 +42,32 @@ function getStore(): YardStoreState {
   return globalRef.__mainfrachtStore;
 }
 
-/** Export current shipments array for stateless cookie serialization across cold starts. */
-export function exportYardShipments(): Shipment[] {
-  return getStore().shipments.map((s) => ({ ...s }));
+/** Export compact state for cookie serialization across serverless cold starts. */
+export function exportYardState(): { s: Shipment[]; m: string[] } {
+  const store = getStore();
+  return {
+    s: store.shipments.map((item) => ({ ...item })),
+    m: [...store.maintenanceDockIds],
+  };
 }
 
-/** Rehydrate in-memory yard store from previously persisted shipments array. */
-export function hydrateYardShipments(shipments: Shipment[]): void {
+/** Rehydrate in-memory yard store from previously persisted cookie payload. */
+export function hydrateYardState(payload: Shipment[] | { s?: Shipment[]; m?: string[] }): void {
+  const shipments = Array.isArray(payload) ? payload : payload.s;
   if (!Array.isArray(shipments) || shipments.length === 0) return;
-  const baseDocks = INITIAL_DOCKS.map((dock) => ({ ...dock }));
+  const maintenanceIds = Array.isArray(payload)
+    ? INITIAL_DOCKS.filter((d) => d.state === "wartung").map((d) => d.id)
+    : Array.isArray(payload.m)
+      ? payload.m
+      : [];
+  const baseDocks = INITIAL_DOCKS.map((dock) => ({
+    ...dock,
+    state: maintenanceIds.includes(dock.id) ? ("wartung" as const) : ("frei" as const),
+    currentShipmentId: null,
+  }));
   globalRef.__mainfrachtStore = {
-    shipments: shipments.map((s) => ({ ...s })),
+    shipments: shipments.map((item) => ({ ...item })),
+    maintenanceDockIds: maintenanceIds,
     docks: reconcileDocks(baseDocks, shipments),
   };
 }
@@ -60,7 +78,12 @@ function getSnapshot(): {
   metrics: FleetMetrics;
 } {
   const store = getStore();
-  store.docks = reconcileDocks(store.docks, store.shipments);
+  const baseDocks = INITIAL_DOCKS.map((dock) => ({
+    ...dock,
+    state: store.maintenanceDockIds.includes(dock.id) ? ("wartung" as const) : ("frei" as const),
+    currentShipmentId: null,
+  }));
+  store.docks = reconcileDocks(baseDocks, store.shipments);
   return {
     docks: store.docks,
     shipments: store.shipments,
@@ -314,5 +337,31 @@ export function handleDeleteShipment(id: string): ApiResult {
   return {
     status: 200,
     body: { deletedId: id, ...snap },
+  };
+}
+
+/** Toggle maintenance status on an unoccupied dock bay. */
+export function handleToggleDockMaintenance(dockId: string, maintenance?: boolean): ApiResult {
+  const store = getStore();
+  const snapBefore = getSnapshot();
+  const target = snapBefore.docks.find((d) => d.id === dockId);
+  if (!target) {
+    return { status: 404, body: { error: "dock_not_found", dockId } };
+  }
+  if (target.state === "belegt") {
+    return { status: 409, body: { error: "dock_occupied", reason: "dock_occupied" } };
+  }
+  const currentlyMaint = store.maintenanceDockIds.includes(dockId);
+  const nextMaint = maintenance ?? !currentlyMaint;
+  if (nextMaint && !currentlyMaint) {
+    store.maintenanceDockIds = [...store.maintenanceDockIds, dockId];
+  } else if (!nextMaint && currentlyMaint) {
+    store.maintenanceDockIds = store.maintenanceDockIds.filter((id) => id !== dockId);
+  }
+  const snap = getSnapshot();
+  const updatedDock = snap.docks.find((d) => d.id === dockId);
+  return {
+    status: 200,
+    body: { dock: updatedDock, ...snap },
   };
 }

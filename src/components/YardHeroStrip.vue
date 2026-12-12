@@ -19,31 +19,30 @@ const donutOffset = computed(() => {
 
 <template>
   <section class="space-y-3">
-    <!-- Compact Reference-Matched Diagonal Blend Hero Banner -->
-    <div class="relative overflow-hidden rounded-2xl border border-slate-300/60 bg-gradient-to-r from-[#132645] via-[#274675] to-[#7492B8] text-white shadow-xs">
-      <!-- Right Bright Architectural Freight Hub Image with Clean Angled Glass Transition -->
-      <div class="pointer-events-none absolute inset-y-0 right-0 hidden w-[50%] lg:block">
+    <!-- Seamless Multi-Stop Gradient Hero Banner with Uncropped Daylight Freight Facility -->
+    <div class="relative overflow-hidden rounded-2xl border border-slate-300/60 bg-[#102344] text-white shadow-xs">
+      <!-- Right Bright Architectural Freight Hub Image spanning 66% so fade has ZERO seam -->
+      <div class="pointer-events-none absolute inset-y-0 right-0 hidden w-[66%] lg:block">
         <img
           src="/images/hub-frankfurt-yard.jpg"
           alt="Frankfurt Freight Hub Tor R1-R8"
-          class="h-full w-full object-cover object-center"
+          class="h-full w-full object-cover object-[75%_48%]"
         />
-        <!-- Crisp Diagonal Blue-Steel Blend Leaving Warehouse Bright & Daylight Clear -->
+        <!-- Silky-smooth continuous feathering from solid #102344 into bright daylight photo -->
         <div
           class="absolute inset-0"
           style="
             background: linear-gradient(
-              108deg,
-              #1c355e 4%,
-              rgba(38, 69, 117, 0.92) 22%,
-              rgba(96, 128, 168, 0.35) 40%,
-              rgba(255, 255, 255, 0) 58%
+              95deg,
+              #102344 0%,
+              #102344 16%,
+              rgba(16, 35, 68, 0.92) 28%,
+              rgba(24, 52, 98, 0.65) 45%,
+              rgba(38, 72, 125, 0.25) 66%,
+              rgba(38, 72, 125, 0.04) 86%,
+              rgba(38, 72, 125, 0) 100%
             );
           "
-        />
-        <!-- Subtle Diagonal Glass Streak matching High-Tech Mockup -->
-        <div
-          class="absolute inset-y-0 left-[20%] w-16 -skew-x-12 bg-gradient-to-r from-white/0 via-white/15 to-white/0"
         />
       </div>
 
@@ -55,7 +54,7 @@ const donutOffset = computed(() => {
             v-for="(step, idx) in store.t.hero.steps"
             :key="step.title"
             type="button"
-            class="group inline-flex items-center gap-1.5 text-left transition-colors"
+            class="group inline-flex cursor-pointer items-center gap-1.5 text-left transition-colors"
             @click="store.activeJourneyStep = idx"
           >
             <span
@@ -107,7 +106,7 @@ const donutOffset = computed(() => {
               <span class="h-1.5 w-1.5 rounded-full bg-emerald-400" />
               FRA-SÜD GATEWAY
             </span>
-            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/25 px-2.5 py-1 font-mono-tabular text-[11px] font-semibold text-emerald-200 ring-1 ring-emerald-400/50 backdrop-blur-xs">
+            <span class="inline-flex items-center gap-1 rounded-full bg-slate-950/70 px-2.5 py-1 font-mono-tabular text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-400/50 backdrop-blur-xs">
               <Activity class="h-3 w-3" />
               Live
             </span>
@@ -115,7 +114,7 @@ const donutOffset = computed(() => {
         </div>
 
         <!-- Mobile / Tablet Hub Photo Strip -->
-        <div class="relative mt-1 h-24 overflow-hidden rounded-xl border border-white/20 lg:hidden">
+        <div class="relative mt-1 h-28 overflow-hidden rounded-xl border border-white/20 lg:hidden">
           <img
             src="/images/hub-frankfurt-yard.jpg"
             alt="Frankfurt Freight Hub Tor R1-R8"
@@ -125,19 +124,18 @@ const donutOffset = computed(() => {
       </div>
     </div>
 
-    <!-- High-Tech 4 KPI Cards with Wide Multi-Peak Sparklines & Radial Donut -->
+    <!-- High-Tech 4 KPI Cards (Zero-shift uniform 1px borders + crisp ring-2 focus states) -->
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <!-- KPI 1: Delayed -->
       <button
         type="button"
         data-testid="kpi-delayed"
-        :class="[
+        :class="
           store.statusFilter === 'verspaetet'
-            ? 'border-red-400 ring-2 ring-red-500/75'
-            : 'border-slate-200/90 hover:border-red-300',
-          store.ergonomyMode === 'terminal' ? 'border-2' : '',
-        ]"
-        class="flex items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-3 text-left shadow-xs transition-all"
+            ? 'border-red-400 bg-red-50/35 ring-2 ring-red-500/75'
+            : 'border-slate-200/90 bg-white hover:border-red-300'
+        "
+        class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-3 text-left shadow-xs transition-all"
         @click="store.filterByStatus(store.statusFilter === 'verspaetet' ? 'alle' : 'verspaetet')"
       >
         <div class="min-w-0">
@@ -179,13 +177,12 @@ const donutOffset = computed(() => {
       <button
         type="button"
         data-testid="kpi-inyard"
-        :class="[
+        :class="
           store.statusFilter === 'im_hof'
-            ? 'border-blue-400 ring-2 ring-blue-500/75'
-            : 'border-slate-200/90 hover:border-blue-300',
-          store.ergonomyMode === 'terminal' ? 'border-2' : '',
-        ]"
-        class="flex items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-3 text-left shadow-xs transition-all"
+            ? 'border-blue-400 bg-blue-50/35 ring-2 ring-blue-500/75'
+            : 'border-slate-200/90 bg-white hover:border-blue-300'
+        "
+        class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-3 text-left shadow-xs transition-all"
         @click="store.filterByStatus(store.statusFilter === 'im_hof' ? 'alle' : 'im_hof')"
       >
         <div class="min-w-0">
@@ -227,13 +224,12 @@ const donutOffset = computed(() => {
       <button
         type="button"
         data-testid="kpi-atdock"
-        :class="[
+        :class="
           store.statusFilter === 'an_rampe'
-            ? 'border-emerald-400 ring-2 ring-emerald-500/75'
-            : 'border-slate-200/90 hover:border-emerald-300',
-          store.ergonomyMode === 'terminal' ? 'border-2' : '',
-        ]"
-        class="flex items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-3 text-left shadow-xs transition-all"
+            ? 'border-emerald-400 bg-emerald-50/35 ring-2 ring-emerald-500/75'
+            : 'border-slate-200/90 bg-white hover:border-emerald-300'
+        "
+        class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-3 text-left shadow-xs transition-all"
         @click="store.filterByStatus(store.statusFilter === 'an_rampe' ? 'alle' : 'an_rampe')"
       >
         <div class="min-w-0">
@@ -271,12 +267,12 @@ const donutOffset = computed(() => {
         </svg>
       </button>
 
-      <!-- KPI 4: Dock Utilization Donut + 7-Bar Histogram -->
+      <!-- KPI 4: Dock Utilization (Click shows all / resets active status & zone filter cleanly) -->
       <button
         type="button"
-        :class="store.ergonomyMode === 'terminal' ? 'border-2 border-slate-900' : 'border-slate-200/90'"
-        class="flex items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-3 text-left shadow-xs transition-all hover:border-blue-300"
-        @click="store.filterByStatus('alle')"
+        data-testid="kpi-utilization"
+        class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-white px-3.5 py-3 text-left shadow-xs transition-all hover:border-blue-300"
+        @click="store.clearFilters()"
       >
         <div class="flex min-w-0 items-center gap-3">
           <svg viewBox="0 0 44 44" class="h-11 w-11 shrink-0 -rotate-90" aria-hidden="true">
